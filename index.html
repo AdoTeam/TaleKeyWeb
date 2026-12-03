@@ -45,7 +45,6 @@
   </script>
 
   <style>
-    /* Custom scrollbar and smooth transitions */
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
@@ -58,7 +57,6 @@
       overflow-x: hidden;
     }
 
-    /* Hide scrollbar for clean horizontal carousels while keeping scroll functionality */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -67,7 +65,6 @@
       scrollbar-width: none;
     }
 
-    /* Subtle animated background mesh */
     .crimson-bg-mesh {
       background:
         radial-gradient(circle at 15% 20%, rgba(225, 29, 72, 0.14) 0%, transparent 45%),
@@ -75,7 +72,6 @@
         #0a0305;
     }
 
-    /* Smooth progress bar animation for Splash Screen */
     @keyframes fillProgress {
       0% { width: 0%; }
       100% { width: 100%; }
@@ -85,7 +81,6 @@
       animation: fillProgress 2.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
-    /* Subtle pulse for logo slot */
     @keyframes borderPulse {
       0%, 100% { border-color: rgba(225, 29, 72, 0.35); }
       50% { border-color: rgba(251, 113, 133, 0.75); }
@@ -95,7 +90,6 @@
       animation: borderPulse 2.2s infinite ease-in-out;
     }
 
-    /* Fade transition between screens */
     .screen-transition {
       transition: opacity 0.45s ease, transform 0.45s ease;
     }
@@ -104,30 +98,22 @@
 </head>
 <body class="crimson-bg-mesh min-h-screen flex flex-col selection:bg-rose-600 selection:text-white">
 
-  <!-- ===================================================================== -->
-  <!-- 1. SPLASH / LOADING SCREEN (Displays for 2.5 seconds on startup)      -->
-  <!-- ===================================================================== -->
+  <!-- 1. SPLASH / LOADING SCREEN -->
   <section id="splash-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center px-4 bg-[#0a0305] screen-transition">
-    <!-- Ambient Crimson Glow Behind Card -->
     <div class="absolute w-72 h-72 sm:w-96 sm:h-96 bg-rose-600/15 rounded-full blur-3xl pointer-events-none"></div>
 
     <div class="relative z-10 flex flex-col items-center w-full max-w-sm">
-      <!-- Large Brand Title Above the Card -->
       <h1 class="font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-white mb-6 drop-shadow-[0_4px_20px_rgba(225,29,72,0.45)]">
         Metich<span class="text-rose-500">Bet</span>
       </h1>
 
-      <!-- Centered Rounded-Square Card -->
       <div class="w-full aspect-square max-w-[300px] sm:max-w-[320px] bg-gradient-to-b from-[#1a070c] to-[#110407] border border-rose-500/30 rounded-2xl shadow-crimson-glow p-7 flex flex-col items-center justify-between">
-        
-        <!-- Top: Brand Logo Container (logo.png) -->
         <div class="w-full flex-1 flex items-center justify-center">
           <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl border border-rose-500/40 bg-[#0d0306]/80 flex items-center justify-center overflow-hidden p-2 shadow-crimson-soft animate-slot-pulse relative group">
             <img src="logo.png" alt="MetichBet Logo" class="w-full h-full object-contain" />
           </div>
         </div>
 
-        <!-- Bottom: English Status Text & Sleek Progress Bar -->
         <div class="w-full flex flex-col items-center text-center pt-4">
           <p class="text-sm sm:text-base font-medium text-rose-100/90 tracking-wide mb-4">
             We are preparing for you...
@@ -136,23 +122,16 @@
             <div class="h-full bg-gradient-to-r from-red-600 via-rose-500 to-amber-400 rounded-full animate-splash-bar"></div>
           </div>
         </div>
-
       </div>
     </div>
   </section>
 
-  <!-- ===================================================================== -->
-  <!-- 2. LOGIN & REGISTER SCREEN (Split-screen PC, stacked Mobile)          -->
-  <!-- ===================================================================== -->
+  <!-- 2. LOGIN & REGISTER SCREEN -->
   <section id="auth-screen" class="hidden min-h-screen w-full flex-col lg:flex-row screen-transition opacity-0">
-    
-    <!-- LEFT SIDE (Larger: ~60% on desktop) - Visual Brand Showcase -->
     <div class="w-full lg:w-[60%] bg-gradient-to-br from-[#1f060c] via-[#120407] to-[#0a0305] border-b lg:border-b-0 lg:border-r border-rose-500/20 p-6 sm:p-10 lg:p-14 flex flex-col justify-between relative overflow-hidden">
-      <!-- Decorative Ambient Orbs -->
       <div class="absolute -top-24 -left-24 w-80 h-80 bg-rose-600/20 rounded-full blur-3xl pointer-events-none"></div>
       <div class="absolute bottom-10 right-10 w-96 h-96 bg-red-800/15 rounded-full blur-3xl pointer-events-none"></div>
 
-      <!-- Top Brand Header (logo.png) -->
       <div class="relative z-10 flex items-center justify-between">
         <div class="flex items-center gap-3">
           <div class="w-10 h-10 rounded-xl bg-[#140508] flex items-center justify-center shadow-crimson-soft border border-rose-400/30 overflow-hidden p-1">
@@ -167,7 +146,6 @@
         </span>
       </div>
 
-      <!-- Center Showcase Visual Cards -->
       <div class="relative z-10 my-8 lg:my-0 flex flex-col gap-6">
         <div class="max-w-xl">
           <h2 class="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white leading-tight">
@@ -178,7 +156,6 @@
           </p>
         </div>
 
-        <!-- Decorative Feature Tiles -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
           <div class="bg-[#18060b]/90 border border-rose-500/20 rounded-2xl p-4 backdrop-blur-sm">
             <div class="w-9 h-9 rounded-lg bg-rose-500/15 text-rose-400 flex items-center justify-center mb-3">
@@ -204,18 +181,14 @@
         </div>
       </div>
 
-      <!-- Bottom Subtle Footer -->
       <div class="relative z-10 flex items-center justify-between text-xs text-rose-300/50">
         <span>&copy; 2026 MetichBet Entertainment</span>
         <span>PC &bull; Mobile Optimized</span>
       </div>
     </div>
 
-    <!-- RIGHT SIDE (~40% on desktop) - Login & Register Panel -->
     <div class="w-full lg:w-[40%] bg-[#0d0306] p-6 sm:p-10 lg:p-12 flex items-center justify-center">
       <div class="w-full max-w-md bg-[#16060a] border border-rose-500/25 rounded-2xl p-6 sm:p-8 shadow-crimson-glow">
-        
-        <!-- Auth Mode Tabs (Login / Register) -->
         <div class="grid grid-cols-2 gap-2 p-1.5 bg-[#0b0204] rounded-xl border border-rose-500/15 mb-6">
           <button type="button" id="tab-login" onclick="switchAuthTab('login')"
             class="py-2.5 text-sm font-semibold rounded-lg bg-gradient-to-r from-rose-600 to-red-700 text-white shadow transition-all">
@@ -227,7 +200,6 @@
           </button>
         </div>
 
-        <!-- LOGIN FORM -->
         <form id="form-login" onsubmit="handleAuthSubmit(event, 'login')" class="space-y-4">
           <div>
             <h3 class="text-xl font-bold text-white">Welcome Back</h3>
@@ -260,7 +232,6 @@
           </button>
         </form>
 
-        <!-- REGISTER FORM -->
         <form id="form-register" onsubmit="handleAuthSubmit(event, 'register')" class="hidden space-y-4">
           <div>
             <h3 class="text-xl font-bold text-white">Create Account</h3>
@@ -290,28 +261,19 @@
             Register &amp; Enter
           </button>
         </form>
-
       </div>
     </div>
   </section>
 
-  <!-- ===================================================================== -->
-  <!-- 3. MAIN PLATFORM APPLICATION (Full-Page Switching, No Floating Menus)  -->
-  <!-- ===================================================================== -->
+  <!-- 3. MAIN PLATFORM APPLICATION -->
   <div id="main-app" class="hidden min-h-screen flex-col w-full screen-transition opacity-0">
 
     <!-- TOP NAVIGATION BAR -->
-    <!-- Exact Left-to-Right Order:
-         Far Left: MetichBet | Next: Games | Next: Menu | --- Spacer --- | Rules & Legal Info | Daily Reward | M Cash: 0 | Far Right: My Account -->
     <header class="sticky top-0 z-40 w-full bg-[#120408]/95 backdrop-blur-md border-b border-rose-500/25">
       <div class="max-w-[1440px] mx-auto px-3 sm:px-6">
-        
-        <!-- Desktop & Tablet Single-Row Header / Mobile Adaptive Bar -->
         <div class="flex items-center justify-between h-16 gap-2 overflow-x-auto no-scrollbar">
           
-          <!-- LEFT GROUP: MetichBet -> Games -> Menu -->
           <div class="flex items-center gap-2 sm:gap-4 shrink-0">
-            <!-- Far Left: Brand Logo (logo.png) -->
             <button onclick="navigateTo('menu')" class="flex items-center gap-2.5 pr-2 py-1.5 rounded-xl text-left group focus:outline-none">
               <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#1a070c] flex items-center justify-center border border-rose-400/30 shadow-crimson-soft group-hover:scale-105 transition overflow-hidden p-1">
                 <img src="logo.png" alt="MetichBet Logo" class="w-full h-full object-contain" />
@@ -321,92 +283,64 @@
               </span>
             </button>
 
-            <!-- Divider -->
             <div class="h-5 w-[1px] bg-rose-500/20"></div>
 
-            <!-- Games (Left of Menu) -->
             <button id="nav-games" onclick="navigateTo('games')"
               class="nav-item px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-rose-100/80 hover:text-white hover:bg-rose-500/15 transition whitespace-nowrap">
               Games
             </button>
 
-            <!-- Menu (Right of Games) -->
             <button id="nav-menu" onclick="navigateTo('menu')"
               class="nav-item px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rose-600 text-white shadow-crimson-soft transition whitespace-nowrap">
               Menu
             </button>
           </div>
 
-          <!-- RIGHT GROUP: Rules & Legal Info -> Daily Reward -> M Cash: 0 -> My Account -->
           <div class="flex items-center gap-2 sm:gap-3 shrink-0 ml-auto">
-            
-            <!-- Rules & Legal Info -->
             <button id="nav-rules" onclick="navigateTo('rules')"
               class="nav-item px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-rose-200/80 hover:text-white hover:bg-rose-500/15 transition whitespace-nowrap">
               Rules &amp; Legal Info
             </button>
 
-            <!-- Daily Reward -->
             <button id="nav-reward" onclick="navigateTo('reward')"
               class="nav-item px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-rose-200/80 hover:text-white hover:bg-rose-500/15 transition flex items-center gap-1.5 whitespace-nowrap">
               <i class="fa-solid fa-gift text-rose-400 text-xs"></i>
               <span>Daily Reward</span>
             </button>
 
-            <!-- M Cash Balance Display -->
             <div class="px-3.5 py-2 rounded-xl bg-[#1d070d] border border-amber-500/30 flex items-center gap-1.5 whitespace-nowrap">
               <span class="text-xs sm:text-sm font-semibold text-amber-300">M Cash :</span>
               <span id="mcash-balance" class="text-xs sm:text-sm font-extrabold text-white">0</span>
             </div>
 
-            <!-- Far Right: My Account -->
             <button id="nav-account" onclick="navigateTo('account')"
               class="nav-item px-3.5 py-2 rounded-xl bg-rose-950/80 hover:bg-rose-600 border border-rose-500/30 text-xs sm:text-sm font-semibold text-white transition flex items-center gap-2 whitespace-nowrap">
               <i class="fa-solid fa-user text-rose-300 text-xs"></i>
               <span>My Account</span>
             </button>
-
           </div>
 
         </div>
       </div>
     </header>
 
-    <!-- =================================================================== -->
-    <!-- PAGE VIEWS CONTAINER (Full Page Switching - No Floating Popups)     -->
-    <!-- =================================================================== -->
+    <!-- PAGE VIEWS CONTAINER -->
     <main class="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col">
 
-      <!-- ----------------------------------------------------------------- -->
-      <!-- VIEW A: MAIN MENU (Default Home View)                             -->
-      <!-- Left side: Text areas intentionally left blank/clean for later    -->
-      <!-- Right side: Segmented multi-piece photo collage tiles ("parça parça") -->
-      <!-- ----------------------------------------------------------------- -->
+      <!-- VIEW A: MAIN MENU -->
       <section id="view-menu" class="page-view flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        
-        <!-- LEFT SIDE (7 Columns on Desktop): Intentionally Blank Text Areas -->
         <div class="lg:col-span-7 flex flex-col gap-5">
-          <!-- Primary Blank Content Area -->
           <div class="flex-1 min-h-[240px] sm:min-h-[300px] rounded-2xl bg-[#140509]/80 border border-rose-500/20 p-6 sm:p-8 flex flex-col justify-between">
-            <!-- Intentionally left blank for future copy/text -->
             <div class="w-full h-full"></div>
           </div>
 
-          <!-- Secondary Split Blank Cards -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-            <div class="min-h-[150px] rounded-2xl bg-[#140509]/80 border border-rose-500/20 p-6">
-              <!-- Intentionally left blank -->
-            </div>
-            <div class="min-h-[150px] rounded-2xl bg-[#140509]/80 border border-rose-500/20 p-6">
-              <!-- Intentionally left blank -->
-            </div>
+            <div class="min-h-[150px] rounded-2xl bg-[#140509]/80 border border-rose-500/20 p-6"></div>
+            <div class="min-h-[150px] rounded-2xl bg-[#140509]/80 border border-rose-500/20 p-6"></div>
           </div>
         </div>
 
-        <!-- RIGHT SIDE (5 Columns on Desktop): Segmented Multi-Piece Photo Collage -->
         <div class="lg:col-span-5 grid grid-cols-2 grid-rows-3 gap-3.5 min-h-[420px] sm:min-h-[480px]">
-          
-          <!-- Photo Piece 1 (Tall Left Top) -->
           <div class="row-span-2 rounded-2xl bg-gradient-to-br from-[#260911] to-[#120408] border border-rose-500/30 overflow-hidden relative group flex items-center justify-center">
             <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(225,29,72,0.22),transparent_65%)]"></div>
             <div class="flex flex-col items-center gap-2 text-rose-300/35 group-hover:text-rose-300/60 transition">
@@ -415,7 +349,6 @@
             </div>
           </div>
 
-          <!-- Photo Piece 2 (Top Right) -->
           <div class="rounded-2xl bg-gradient-to-bl from-[#2b0a13] to-[#130408] border border-rose-500/30 overflow-hidden relative group flex items-center justify-center">
             <div class="absolute inset-0 bg-[radial-gradient(circle_at_bottom_left,rgba(244,63,94,0.18),transparent_65%)]"></div>
             <div class="flex flex-col items-center gap-1.5 text-rose-300/35 group-hover:text-rose-300/60 transition">
@@ -424,7 +357,6 @@
             </div>
           </div>
 
-          <!-- Photo Piece 3 (Middle Right) -->
           <div class="rounded-2xl bg-gradient-to-tr from-[#22070e] to-[#110306] border border-rose-500/30 overflow-hidden relative group flex items-center justify-center">
             <div class="flex flex-col items-center gap-1.5 text-rose-300/35 group-hover:text-rose-300/60 transition">
               <i class="fa-regular fa-image text-xl"></i>
@@ -432,7 +364,6 @@
             </div>
           </div>
 
-          <!-- Photo Piece 4 (Bottom Left) -->
           <div class="rounded-2xl bg-gradient-to-tr from-[#280811] to-[#120407] border border-rose-500/30 overflow-hidden relative group flex items-center justify-center">
             <div class="flex flex-col items-center gap-1.5 text-rose-300/35 group-hover:text-rose-300/60 transition">
               <i class="fa-regular fa-image text-xl"></i>
@@ -440,25 +371,17 @@
             </div>
           </div>
 
-          <!-- Photo Piece 5 (Bottom Right) -->
           <div class="rounded-2xl bg-gradient-to-tl from-[#2e0b15] to-[#140408] border border-rose-500/30 overflow-hidden relative group flex items-center justify-center">
             <div class="flex flex-col items-center gap-1.5 text-rose-300/35 group-hover:text-rose-300/60 transition">
               <i class="fa-regular fa-image text-xl"></i>
               <span class="text-[11px] uppercase tracking-widest font-medium">Photo 5</span>
             </div>
           </div>
-
         </div>
       </section>
 
-      <!-- ----------------------------------------------------------------- -->
-      <!-- VIEW B: GAMES VIEW                                                -->
-      <!-- Center: Horizontal scrollable game icons (png1, png2, png3...)    -->
-      <!-- Bottom-Left: Simple "Games" label                                 -->
-      <!-- ----------------------------------------------------------------- -->
+      <!-- VIEW B: GAMES VIEW -->
       <section id="view-games" class="page-view hidden flex-1 flex-col justify-between relative min-h-[calc(100vh-7rem)]">
-        
-        <!-- Top Subtle Controls Bar for Desktop Carousel Navigation -->
         <div class="flex items-center justify-end gap-2 pt-2">
           <button onclick="scrollGamesCarousel(-1)" aria-label="Scroll Left"
             class="w-10 h-10 rounded-xl bg-[#18060b] hover:bg-rose-600 border border-rose-500/25 text-rose-200 hover:text-white flex items-center justify-center transition">
@@ -470,15 +393,12 @@
           </button>
         </div>
 
-        <!-- CENTER OF SCREEN: Scrollable Game Icon Cards (png1, png2, png3...) -->
         <div class="my-auto py-8 w-full">
           <div id="games-carousel"
             class="flex items-center gap-4 sm:gap-6 overflow-x-auto no-scrollbar scroll-smooth px-1 py-4 snap-x snap-mandatory">
-            <!-- Game cards injected cleanly by JS (png1 through png8) -->
           </div>
         </div>
 
-        <!-- BOTTOM-LEFT: Simple "Games" Label -->
         <div class="pb-2 pt-4 flex items-center justify-between">
           <span class="text-base sm:text-lg font-semibold text-rose-200/80 tracking-wide">
             Games
@@ -487,12 +407,9 @@
             Swipe or scroll to browse
           </span>
         </div>
-
       </section>
 
-      <!-- ----------------------------------------------------------------- -->
-      <!-- VIEW C: SINGLE GAME LAUNCHER PAGE (Full-page view when clicking a png card) -->
-      <!-- ----------------------------------------------------------------- -->
+      <!-- VIEW C: SINGLE GAME LAUNCHER PAGE (DÜZELTİLDİ: Dış section kapsayıcısı geri eklendi) -->
       <section id="view-game-detail" class="page-view hidden flex-1 flex-col justify-between rounded-2xl bg-[#140509] border border-rose-500/25 p-6 sm:p-10">
         <div class="flex items-center justify-between border-b border-rose-500/20 pb-4">
           <div class="flex items-center gap-3">
@@ -508,24 +425,16 @@
           </button>
         </div>
 
-        <div class="my-auto py-16 flex flex-col items-center justify-center text-center">
-          <div class="w-28 h-28 rounded-2xl border-2 border-dashed border-rose-500/40 bg-[#0c0205] flex items-center justify-center mb-5">
-            <span id="selected-game-icon-label" class="text-sm font-semibold text-rose-300/50">png1</span>
-          </div>
-          <p class="text-base font-medium text-rose-100">Game Container Ready</p>
-          <p class="text-xs text-rose-300/60 mt-1 max-w-md">
-            This full-page view is dedicated to <span id="selected-game-desc" class="text-rose-400 font-semibold">png1</span>. Game canvas and PNG assets can be mounted directly here.
-          </p>
+        <!-- Oyunun iframe olarak gömüleceği alan -->
+        <div id="game-frame-container" class="flex-1 w-full min-h-[540px] rounded-xl overflow-hidden border border-rose-500/20 bg-[#0c0205] mt-4">
         </div>
 
-        <div class="text-xs text-rose-300/40 text-center">
+        <div class="text-xs text-rose-300/40 text-center mt-4">
           MetichBet Game Engine &bull; Full-Page Mode
         </div>
       </section>
 
-      <!-- ----------------------------------------------------------------- -->
-      <!-- VIEW D: DAILY REWARD PAGE (Full-Page View)                        -->
-      <!-- ----------------------------------------------------------------- -->
+      <!-- VIEW D: DAILY REWARD PAGE -->
       <section id="view-reward" class="page-view hidden flex-1 flex-col gap-6">
         <div class="rounded-2xl bg-gradient-to-r from-[#1e070d] to-[#130408] border border-rose-500/25 p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
@@ -540,10 +449,7 @@
           </div>
         </div>
 
-        <!-- 7-Day Reward Grid -->
-        <div id="reward-days-grid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-4">
-          <!-- Populated dynamically via JS -->
-        </div>
+        <div id="reward-days-grid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-4"></div>
 
         <div id="reward-status-banner" class="hidden rounded-xl bg-emerald-950/60 border border-emerald-500/30 px-4 py-3 text-sm text-emerald-200 flex items-center gap-2">
           <i class="fa-solid fa-circle-check text-emerald-400"></i>
@@ -551,9 +457,7 @@
         </div>
       </section>
 
-      <!-- ----------------------------------------------------------------- -->
-      <!-- VIEW E: RULES & LEGAL INFO PAGE (Full-Page View)                  -->
-      <!-- ----------------------------------------------------------------- -->
+      <!-- VIEW E: RULES & LEGAL INFO PAGE -->
       <section id="view-rules" class="page-view hidden flex-1 flex-col gap-6">
         <div class="rounded-2xl bg-[#150509] border border-rose-500/25 p-6 sm:p-8">
           <span class="text-xs uppercase tracking-widest text-rose-400 font-bold">Compliance &amp; Terms</span>
@@ -606,9 +510,7 @@
         </div>
       </section>
 
-      <!-- ----------------------------------------------------------------- -->
-      <!-- VIEW F: MY ACCOUNT PAGE (Full-Page View)                          -->
-      <!-- ----------------------------------------------------------------- -->
+      <!-- VIEW F: MY ACCOUNT PAGE -->
       <section id="view-account" class="page-view hidden flex-1 flex-col gap-6">
         <div class="rounded-2xl bg-[#150509] border border-rose-500/25 p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div class="flex items-center gap-4">
@@ -656,11 +558,8 @@
     </main>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- APPLICATION LOGIC                                                     -->
-  <!-- ===================================================================== -->
+  <!-- APPLICATION LOGIC -->
   <script>
-    // Application State
     const appState = {
       username: 'Player',
       mCash: 0,
@@ -687,28 +586,41 @@
       ]
     };
 
-    // 1. Splash Screen Timer (2.5 seconds -> transitions smoothly to Login/Register)
+    // Tek bir DOMContentLoaded içinde davet linki ve normal açılış kontrolü
     window.addEventListener('DOMContentLoaded', () => {
       renderGamesCarousel();
       renderDailyRewards();
 
-      setTimeout(() => {
-        const splash = document.getElementById('splash-screen');
-        const auth = document.getElementById('auth-screen');
+      const urlParams = new URLSearchParams(window.location.search);
+      const roomCode = urlParams.get('room');
 
-        splash.style.opacity = '0';
+      if (roomCode) {
+        // Davet linkiyle gelindiyse splash/auth ekranını atla ve direkt 1. oyunu aç
+        document.getElementById('splash-screen').classList.add('hidden');
+        document.getElementById('auth-screen').classList.add('hidden');
+        const mainApp = document.getElementById('main-app');
+        mainApp.classList.remove('hidden');
+        mainApp.classList.add('flex');
+        mainApp.style.opacity = '1';
+        openGameDetail(appState.games[0], 1, roomCode);
+      } else {
+        // Normal açılış: 2.5 saniye splash ekranı
         setTimeout(() => {
-          splash.classList.add('hidden');
-          auth.classList.remove('hidden');
-          auth.classList.add('flex');
-          // Trigger reflow for smooth fade-in
-          void auth.offsetWidth;
-          auth.style.opacity = '1';
-        }, 420);
-      }, 2500);
+          const splash = document.getElementById('splash-screen');
+          const auth = document.getElementById('auth-screen');
+
+          splash.style.opacity = '0';
+          setTimeout(() => {
+            splash.classList.add('hidden');
+            auth.classList.remove('hidden');
+            auth.classList.add('flex');
+            void auth.offsetWidth;
+            auth.style.opacity = '1';
+          }, 420);
+        }, 2500);
+      }
     });
 
-    // 2. Switch between Login and Register tabs
     function switchAuthTab(mode) {
       const tabLogin = document.getElementById('tab-login');
       const tabRegister = document.getElementById('tab-register');
@@ -728,7 +640,6 @@
       }
     }
 
-    // 3. Direct One-Click Login / Register Transition to Main Site
     function handleAuthSubmit(event, mode) {
       event.preventDefault();
 
@@ -757,7 +668,6 @@
       }, 350);
     }
 
-    // 4. Logout back to Auth Screen
     function logoutUser() {
       const auth = document.getElementById('auth-screen');
       const mainApp = document.getElementById('main-app');
@@ -773,24 +683,20 @@
       }, 300);
     }
 
-    // 5. Full-Page Navigation (No Floating Menus)
     function navigateTo(pageKey) {
       appState.currentPage = pageKey;
 
-      // Hide all page views
       document.querySelectorAll('.page-view').forEach(view => {
         view.classList.add('hidden');
         view.classList.remove('flex');
       });
 
-      // Show selected view
       const targetView = document.getElementById(`view-${pageKey}`);
       if (targetView) {
         targetView.classList.remove('hidden');
         targetView.classList.add('flex');
       }
 
-      // Update active nav button highlight
       const navMap = {
         games: 'nav-games',
         menu: 'nav-menu',
@@ -823,7 +729,6 @@
       }
     }
 
-    // 6. Render Horizontal Scrollable Game Cards (png1, png2, png3...)
     function renderGamesCarousel() {
       const container = document.getElementById('games-carousel');
       container.innerHTML = '';
@@ -850,23 +755,32 @@
       });
     }
 
-    // Scroll Games Carousel smoothly with arrow buttons
     function scrollGamesCarousel(direction) {
       const container = document.getElementById('games-carousel');
       const scrollAmount = window.innerWidth < 640 ? 220 : 420;
       container.scrollBy({ left: direction * scrollAmount, behavior: 'smooth' });
     }
 
-    // Open dedicated full-page view for selected game icon
-    function openGameDetail(game, index) {
+    // DÜZELTİLDİ: Tek ve temiz openGameDetail fonksiyonu
+    function openGameDetail(game, index, roomParam = '') {
       document.getElementById('selected-game-badge').textContent = game.label;
       document.getElementById('selected-game-title').textContent = `Game Slot ${index} (${game.label})`;
-      document.getElementById('selected-game-icon-label').textContent = game.label;
-      document.getElementById('selected-game-desc').textContent = game.label;
+      
+      const container = document.getElementById('game-frame-container');
+      if (game.id === 'png1') {
+        const url = roomParam ? `game1.html?room=${roomParam}` : 'game1.html';
+        container.innerHTML = `<iframe src="${url}" class="w-full h-[560px] border-0"></iframe>`;
+      } else {
+        container.innerHTML = `
+          <div class="h-[400px] flex flex-col items-center justify-center text-center p-6">
+            <span class="text-sm font-semibold text-rose-300/50">${game.label}</span>
+            <p class="text-xs text-rose-300/60 mt-2">Bu oyun slotu henüz hazırlanıyor.</p>
+          </div>`;
+      }
+
       navigateTo('game-detail');
     }
 
-    // 7. Render Daily Rewards & Update M Cash Balance
     function renderDailyRewards() {
       const grid = document.getElementById('reward-days-grid');
       grid.innerHTML = '';
@@ -915,7 +829,6 @@
       banner.classList.remove('hidden');
     }
 
-    // 8. Sync M Cash & Account Info Across All Views
     function updateAccountUI() {
       document.getElementById('mcash-balance').textContent = appState.mCash;
       document.getElementById('reward-page-balance').textContent = appState.mCash;

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Game 1 - Oda Sistemi</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Backendsiz P2P Oda Sistemi için PeerJS -->
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    body {
+      background-color: #0e0306;
+      color: #f8fafc;
+      font-family: 'Inter', sans-serif;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+  <!-- LOBİ EKRANI (Oda Kur / Odaya Katıl) -->
+  <div id="lobby-screen" class="w-full max-w-lg bg-[#16050a] border border-rose-500/30 rounded-2xl p-6 sm:p-8 shadow-2xl">
+    <div class="text-center mb-6">
+      <span class="px-3 py-1 rounded-full bg-rose-600/20 border border-rose-500/30 text-rose-400 text-xs font-bold uppercase tracking-wider">
+        P2P Multiplayer Lobby
+      </span>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-white mt-2">Oda Oluştur veya Katıl</h1>
+      <p class="text-xs text-rose-200/60 mt-1">Sunucu gerekmeden arkadaşınla doğrudan bağlan.</p>
+    </div>
+
+    <!-- 1. BÖLÜM: ODA KURMA -->
+    <div class="bg-[#0c0204] border border-rose-500/20 rounded-xl p-5 mb-5">
+      <h2 class="text-sm font-bold text-white mb-3 flex items-center gap-2">
+        <i class="fa-solid fa-plus-circle text-rose-500"></i>
+        <span>Yeni Oda Kur</span>
+      </h2>
+
+      <button id="create-btn" onclick="createRoom()"
+        class="w-full py-3 rounded-xl bg-gradient-to-r from-rose-600 to-red-700 hover:from-rose-500 hover:to-red-600 text-white font-bold text-sm transition">
+        Oda Oluştur
+      </button>
+
+      <!-- Oda Oluşturulunca Açılan Bilgi Kutusu -->
+      <div id="created-room-info" class="hidden mt-4 space-y-3 pt-3 border-t border-rose-500/20">
+        <div>
+          <label class="text-[11px] uppercase tracking-wider text-rose-300/60 block mb-1">Oda Kodu</label>
+          <div class="flex gap-2">
+            <input id="my-room-code" type="text" readonly
+              class="w-full px-3 py-2 rounded-lg bg-[#18060b] border border-rose-500/30 text-amber-300 font-mono font-bold text-sm focus:outline-none" />
+            <button onclick="copyText('my-room-code', 'Oda kodu kopyalandı!')"
+              class="px-3 py-2 rounded-lg bg-rose-950 hover:bg-rose-600 border border-rose-500/30 text-xs font-semibold text-white transition">
+              Kopyala
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label class="text-[11px] uppercase tracking-wider text-rose-300/60 block mb-1">Davet Bağlantısı (Site İçi)</label>
+          <div class="flex gap-2">
+            <input id="my-invite-link" type="text" readonly
+              class="w-full px-3 py-2 rounded-lg bg-[#18060b] border border-rose-500/30 text-rose-200 text-xs focus:outline-none" />
+            <button onclick="copyText('my-invite-link', 'Davet linki kopyalandı!')"
+              class="px-3 py-2 rounded-lg bg-rose-950 hover:bg-rose-600 border border-rose-500/30 text-xs font-semibold text-white transition">
+              Linki Al
+            </button>
+          </div>
+        </div>
+
+        <p class="text-xs text-amber-300/90 flex items-center gap-2 animate-pulse">
+          <i class="fa-solid fa-spinner fa-spin"></i>
+          <span>Arkadaşının odaya katılması bekleniyor...</span>
+        </p>
+      </div>
+    </div>
+
+    <!-- 2. BÖLÜM: ODAYA KATILMA -->
+    <div class="bg-[#0c0204] border border-rose-500/20 rounded-xl p-5">
+      <h2 class="text-sm font-bold text-white mb-3 flex items-center gap-2">
+        <i class="fa-solid fa-right-to-bracket text-rose-500"></i>
+        <span>Oda Kodu ile Katıl</span>
+      </h2>
+      <div class="flex gap-2">
+        <input id="join-code-input" type="text" placeholder="Örn: MB-4829"
+          class="w-full px-4 py-2.5 rounded-xl bg-[#18060b] border border-rose-500/30 text-white placeholder-rose-300/30 font-mono text-sm uppercase focus:outline-none focus:border-rose-500" />
+        <button onclick="joinRoom()"
+          class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm transition shrink-0">
+          Katıl
+        </button>
+      </div>
+    </div>
+
+    <div id="status-msg" class="mt-4 text-center text-xs text-rose-300/80"></div>
+  </div>
+
+  <!-- BAĞLANTI KURULUNCA AÇILAN OYUN ALANI -->
+  <div id="game-screen" class="hidden w-full max-w-2xl bg-[#16050a] border border-emerald-500/30 rounded-2xl p-6 sm:p-8 text-center">
+    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-bold mb-4">
+      <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+      <span>Bağlantı Kuruldu! Oda Aktif</span>
+    </div>
+
+    <h2 class="text-2xl font-extrabold text-white">Oyun Başlamaya Hazır</h2>
+    <p id="role-info" class="text-xs text-rose-200/70 mt-1 mb-6"></p>
+
+    <!-- İki oyuncu arası veri alışverişi testi -->
+    <div class="bg-[#0b0204] border border-rose-500/20 rounded-xl p-6 mb-4">
+      <p class="text-sm text-rose-100 mb-4">Bağlantıyı test etmek için karşı tarafa sinyal gönder:</p>
+      <button onclick="sendPing()"
+        class="px-6 py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm transition">
+        👋 Rakibe Selam Gönder
+      </button>
+      <div id="chat-log" class="mt-4 text-xs text-amber-300 font-mono space-y-1"></div>
+    </div>
+  </div>
+
+  <script>
+    let peer = null;
+    let conn = null;
+    let isHost = false;
+
+    // 4 haneli kısa oda kodu üret (Örn: MB-7391)
+    function generateRoomId() {
+      const num = Math.floor(1000 + Math.random() * 9000);
+      return `MB-${num}`;
+    }
+
+    // Sayfa açıldığında URL'de davet kodu var mı kontrol et (?room=MB-XXXX)
+    window.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      const invitedRoom = params.get('room');
+      if (invitedRoom) {
+        document.getElementById('join-code-input').value = invitedRoom.toUpperCase();
+        setStatus(`Davet bağlantısı algılandı (${invitedRoom}). Odaya bağlanılıyor...`);
+        setTimeout(() => joinRoom(), 600);
+      }
+    });
+
+    // 1. ODA OLUŞTUR (HOST)
+    function createRoom() {
+      const roomId = generateRoomId();
+      const createBtn = document.getElementById('create-btn');
+      createBtn.disabled = true;
+      createBtn.innerText = 'Oda oluşturuluyor...';
+
+      peer = new Peer(roomId);
+
+      peer.on('open', (id) => {
+        isHost = true;
+        document.getElementById('created-room-info').classList.remove('hidden');
+        document.getElementById('my-room-code').value = id;
+
+        // Davet linkini ana sitenin (parent) adresiyle oluştur
+        const baseUrl = window.parent ? window.parent.location.origin + window.parent.location.pathname : window.location.href.split('?')[0];
+        document.getElementById('my-invite-link').value = `${baseUrl}?room=${id}`;
+        createBtn.innerText = 'Oda Aktif';
+      });
+
+      // Rakip odaya bağlandığında tetiklenir
+      peer.on('connection', (connection) => {
+        conn = connection;
+        setupConnectionHandlers();
+      });
+
+      peer.on('error', (err) => {
+        setStatus('Hata oluştu: ' + err.type);
+        createBtn.disabled = false;
+        createBtn.innerText = 'Tekrar Dene';
+      });
+    }
+
+    // 2. ODAYA KATIL (GUEST)
+    function joinRoom() {
+      const targetId = document.getElementById('join-code-input').value.trim().toUpperCase();
+      if (!targetId) {
+        setStatus('Lütfen geçerli bir oda kodu girin.');
+        return;
+      }
+
+      setStatus(`${targetId} odasına bağlanılıyor...`);
+      peer = new Peer();
+
+      peer.on('open', () => {
+        isHost = false;
+        conn = peer.connect(targetId);
+        setupConnectionHandlers();
+      });
+
+      peer.on('error', (err) => {
+        setStatus('Oda bulunamadı veya bağlantı hatası: ' + err.type);
+      });
+    }
+
+    // Bağlantı kurulduktan sonraki ortak dinleyiciler
+    function setupConnectionHandlers() {
+      conn.on('open', () => {
+        document.getElementById('lobby-screen').classList.add('hidden');
+        document.getElementById('game-screen').classList.remove('hidden');
+        document.getElementById('role-info').innerText = isHost
+          ? 'Rolün: Oda Kurucusu (Host)'
+          : 'Rolün: Misafir Oyuncu (Guest)';
+      });
+
+      // Karşı taraftan veri geldiğinde
+      conn.on('data', (data) => {
+        const log = document.getElementById('chat-log');
+        log.innerHTML += `<div>[Rakip]: ${data.message}</div>`;
+      });
+
+      conn.on('close', () => {
+        alert('Rakibin bağlantısı koptu!');
+        location.reload();
+      });
+    }
+
+    // Rakibe test verisi gönder
+    function sendPing() {
+      if (conn && conn.open) {
+        const msg = 'Selam! Oyuna hazırım.';
+        conn.send({ type: 'ping', message: msg });
+        document.getElementById('chat-log').innerHTML += `<div class="text-rose-300">[Sen]: ${msg}</div>`;
+      }
+    }
+
+    function copyText(elementId, successText) {
+      const input = document.getElementById(elementId);
+      input.select();
+      navigator.clipboard.writeText(input.value);
+      setStatus(successText);
+    }
+
+    function setStatus(msg) {
+      document.getElementById('status-msg').innerText = msg;
+    }
+  </script>
+</body>
+</html>

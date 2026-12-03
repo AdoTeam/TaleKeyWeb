@@ -1,236 +1,2002 @@
 <!DOCTYPE html>
-<html lang="tr" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Game 1 - Oda Sistemi</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Backendsiz P2P Oda Sistemi için PeerJS -->
-  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Liar's Table 3D</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
   <style>
-    body {
-      background-color: #0e0306;
-      color: #f8fafc;
-      font-family: 'Inter', sans-serif;
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #140f0c;
+      color: #f5efe6;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+    }
+
+    /* Fullscreen Button (Always accessible) */
+    #btn-fullscreen {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 50;
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(24, 18, 14, 0.72);
+      color: #f5efe6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      transition: background 0.2s, transform 0.15s;
+    }
+    #btn-fullscreen:hover {
+      background: rgba(45, 34, 26, 0.9);
+    }
+    #btn-fullscreen:active {
+      transform: scale(0.95);
+    }
+
+    /* MAIN MENU OVERLAY */
+    #menu-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 18px;
+      background: radial-gradient(circle at center, rgba(20, 15, 12, 0.35), rgba(12, 9, 7, 0.85));
+      transition: opacity 0.35s ease;
+    }
+
+    #menu-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: -1;
+      opacity: 0.55;
+      pointer-events: none;
+    }
+
+    .menu-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-right: 52px; /* Space for fullscreen btn */
+    }
+
+    .lang-switch {
+      display: flex;
+      background: rgba(24, 18, 14, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 10px;
+      overflow: hidden;
+      backdrop-filter: blur(6px);
+    }
+
+    .lang-btn {
+      padding: 8px 13px;
+      border: none;
+      background: transparent;
+      color: rgba(245, 239, 230, 0.65);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .lang-btn.active {
+      background: #c87d32;
+      color: #fff;
+    }
+
+    .icon-pill-btn {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(24, 18, 14, 0.75);
+      color: #f5efe6;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .icon-pill-btn:hover {
+      background: rgba(45, 34, 26, 0.9);
+    }
+
+    .menu-center {
+      margin: auto;
+      width: 100%;
+      max-width: 360px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      text-align: center;
+    }
+
+    .game-title {
+      font-size: 36px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: #f7e7ce;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.75);
+      margin-bottom: 4px;
+    }
+
+    .game-subtitle {
+      font-size: 13px;
+      color: rgba(245, 239, 230, 0.72);
+      margin-bottom: 14px;
+    }
+
+    .menu-btn {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(28, 21, 16, 0.85);
+      color: #f5efe6;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: transform 0.15s, background 0.2s;
+    }
+
+    .menu-btn:hover {
+      background: rgba(48, 36, 27, 0.95);
+    }
+    .menu-btn:active {
+      transform: scale(0.98);
+    }
+
+    .menu-btn.primary {
+      background: #c87d32;
+      border-color: #e09648;
+      color: #fff;
+    }
+    .menu-btn.primary:hover {
+      background: #d88b3d;
+    }
+
+    /* MODALS (Room Create, Settings, Tutorial) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(10, 8, 6, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 400px;
+      background: #1e1712;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #f7e7ce;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      color: rgba(245, 239, 230, 0.6);
+      font-size: 20px;
+      cursor: pointer;
+      padding: 4px 8px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      text-align: left;
+    }
+
+    .field-label {
+      font-size: 12px;
+      color: rgba(245, 239, 230, 0.7);
+      font-weight: 600;
+    }
+
+    .text-input, .select-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: #130e0b;
+      color: #f5efe6;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .count-selector {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .count-btn {
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: #130e0b;
+      color: #f5efe6;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .count-btn.active {
+      background: #c87d32;
+      border-color: #e09648;
+      color: #fff;
+    }
+
+    .invite-box {
+      display: flex;
+      gap: 6px;
+    }
+
+    .copy-btn {
+      padding: 0 14px;
+      border-radius: 10px;
+      border: none;
+      background: #c87d32;
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .lobby-slots {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: #130e0b;
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 13px;
+    }
+
+    .slot-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .slot-row:last-child {
+      border-bottom: none;
+    }
+
+    /* MINIMAL IN-GAME HUD */
+    #game-hud {
+      position: fixed;
+      inset: 0;
+      z-index: 15;
+      pointer-events: none;
+      display: none;
+    }
+
+    /* Top Minimal Info */
+    .hud-top {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      right: 64px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      pointer-events: auto;
+    }
+
+    .btn-leave {
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(24, 18, 14, 0.72);
+      color: #f5efe6;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+    }
+
+    .table-badge {
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: rgba(24, 18, 14, 0.78);
+      border: 1px solid rgba(200, 125, 50, 0.45);
+      font-size: 13px;
+      font-weight: 700;
+      color: #f7e7ce;
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .table-badge span.highlight {
+      color: #e89b4c;
+      font-size: 15px;
+    }
+
+    /* Subtle Center Status Toast */
+    #status-banner {
+      position: absolute;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(20, 15, 12, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 8px 18px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #f7e7ce;
+      text-align: center;
+      backdrop-filter: blur(6px);
+      white-space: nowrap;
+      max-width: 90vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Minimal Action Controls (Only appear when valid) */
+    #action-bar {
+      position: absolute;
+      bottom: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 12px;
+      pointer-events: auto;
+    }
+
+    .action-btn {
+      padding: 12px 24px;
+      border-radius: 12px;
+      border: none;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+      transition: transform 0.12s, opacity 0.2s;
+    }
+    .action-btn:active {
+      transform: scale(0.96);
+    }
+
+    #btn-play-cards {
+      background: #c87d32;
+      color: #fff;
+      display: none;
+    }
+
+    #btn-call-liar {
+      background: #a83232;
+      color: #fff;
+      display: none;
+    }
+
+    /* Bottom-Left Chat */
+    .chat-wrapper {
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      z-index: 30;
+    }
+
+    #chat-panel {
+      width: 280px;
+      max-width: 82vw;
+      height: 210px;
+      background: rgba(20, 15, 12, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 12px;
+      backdrop-filter: blur(8px);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    #chat-panel.open {
+      display: flex;
+    }
+
+    #chat-messages {
+      flex: 1;
+      padding: 10px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12.5px;
+    }
+
+    .chat-msg {
+      line-height: 1.35;
+      word-break: break-word;
+    }
+    .chat-msg strong {
+      color: #e89b4c;
+    }
+
+    .chat-input-row {
+      display: flex;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    #chat-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      padding: 9px 10px;
+      color: #fff;
+      font-size: 13px;
+      outline: none;
+    }
+
+    #chat-send {
+      background: #c87d32;
+      border: none;
+      color: #fff;
+      padding: 0 12px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    #btn-chat-toggle {
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(24, 18, 14, 0.78);
+      color: #f5efe6;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .unread-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #e89b4c;
+      display: none;
+    }
+
+    /* Tutorial Step Box */
+    #tutorial-overlay {
+      position: fixed;
+      bottom: 130px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 35;
+      width: 90%;
+      max-width: 420px;
+      background: rgba(26, 19, 14, 0.94);
+      border: 1px solid #c87d32;
+      border-radius: 14px;
+      padding: 16px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.7);
+    }
+    #tutorial-overlay p {
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: #f5efe6;
+    }
+    #tutorial-next-btn {
+      align-self: flex-end;
+      padding: 7px 16px;
+      border-radius: 8px;
+      border: none;
+      background: #c87d32;
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    /* Game Over Overlay */
+    #gameover-modal .modal-card {
+      text-align: center;
     }
   </style>
 </head>
-<body class="min-h-screen flex items-center justify-center p-4">
+<body>
 
-  <!-- LOBİ EKRANI (Oda Kur / Odaya Katıl) -->
-  <div id="lobby-screen" class="w-full max-w-lg bg-[#16050a] border border-rose-500/30 rounded-2xl p-6 sm:p-8 shadow-2xl">
-    <div class="text-center mb-6">
-      <span class="px-3 py-1 rounded-full bg-rose-600/20 border border-rose-500/30 text-rose-400 text-xs font-bold uppercase tracking-wider">
-        P2P Multiplayer Lobby
-      </span>
-      <h1 class="text-2xl sm:text-3xl font-extrabold text-white mt-2">Oda Oluştur veya Katıl</h1>
-      <p class="text-xs text-rose-200/60 mt-1">Sunucu gerekmeden arkadaşınla doğrudan bağlan.</p>
-    </div>
+  <!-- 3D WORLD CANVAS -->
+  <div id="canvas-container"></div>
 
-    <!-- 1. BÖLÜM: ODA KURMA -->
-    <div class="bg-[#0c0204] border border-rose-500/20 rounded-xl p-5 mb-5">
-      <h2 class="text-sm font-bold text-white mb-3 flex items-center gap-2">
-        <i class="fa-solid fa-plus-circle text-rose-500"></i>
-        <span>Yeni Oda Kur</span>
-      </h2>
+  <!-- FULLSCREEN BUTTON (PC, Tablet & Mobile) -->
+  <button id="btn-fullscreen" title="Fullscreen" aria-label="Fullscreen">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+    </svg>
+  </button>
 
-      <button id="create-btn" onclick="createRoom()"
-        class="w-full py-3 rounded-xl bg-gradient-to-r from-rose-600 to-red-700 hover:from-rose-500 hover:to-red-600 text-white font-bold text-sm transition">
-        Oda Oluştur
+  <!-- MAIN MENU SCREEN -->
+  <div id="menu-screen">
+    <!-- Optional Background Video (place menu-bg.mp4 later in same folder) -->
+    <video id="menu-video" autoplay muted loop playsinline src="menu-bg.mp4" onerror="this.style.display='none'"></video>
+
+    <div class="menu-top-bar">
+      <!-- Language Selector on Entry Screen (Starts in English) -->
+      <div class="lang-switch">
+        <button class="lang-btn active" id="lang-en" onclick="setLanguage('en')">EN</button>
+        <button class="lang-btn" id="lang-tr" onclick="setLanguage('tr')">TR</button>
+      </div>
+
+      <button class="icon-pill-btn" onclick="openModal('settings-modal')">
+        <span>⚙</span>
+        <span data-i18n="settings">Settings</span>
       </button>
-
-      <!-- Oda Oluşturulunca Açılan Bilgi Kutusu -->
-      <div id="created-room-info" class="hidden mt-4 space-y-3 pt-3 border-t border-rose-500/20">
-        <div>
-          <label class="text-[11px] uppercase tracking-wider text-rose-300/60 block mb-1">Oda Kodu</label>
-          <div class="flex gap-2">
-            <input id="my-room-code" type="text" readonly
-              class="w-full px-3 py-2 rounded-lg bg-[#18060b] border border-rose-500/30 text-amber-300 font-mono font-bold text-sm focus:outline-none" />
-            <button onclick="copyText('my-room-code', 'Oda kodu kopyalandı!')"
-              class="px-3 py-2 rounded-lg bg-rose-950 hover:bg-rose-600 border border-rose-500/30 text-xs font-semibold text-white transition">
-              Kopyala
-            </button>
-          </div>
-        </div>
-
-        <div>
-          <label class="text-[11px] uppercase tracking-wider text-rose-300/60 block mb-1">Davet Bağlantısı (Site İçi)</label>
-          <div class="flex gap-2">
-            <input id="my-invite-link" type="text" readonly
-              class="w-full px-3 py-2 rounded-lg bg-[#18060b] border border-rose-500/30 text-rose-200 text-xs focus:outline-none" />
-            <button onclick="copyText('my-invite-link', 'Davet linki kopyalandı!')"
-              class="px-3 py-2 rounded-lg bg-rose-950 hover:bg-rose-600 border border-rose-500/30 text-xs font-semibold text-white transition">
-              Linki Al
-            </button>
-          </div>
-        </div>
-
-        <p class="text-xs text-amber-300/90 flex items-center gap-2 animate-pulse">
-          <i class="fa-solid fa-spinner fa-spin"></i>
-          <span>Arkadaşının odaya katılması bekleniyor...</span>
-        </p>
-      </div>
     </div>
 
-    <!-- 2. BÖLÜM: ODAYA KATILMA -->
-    <div class="bg-[#0c0204] border border-rose-500/20 rounded-xl p-5">
-      <h2 class="text-sm font-bold text-white mb-3 flex items-center gap-2">
-        <i class="fa-solid fa-right-to-bracket text-rose-500"></i>
-        <span>Oda Kodu ile Katıl</span>
-      </h2>
-      <div class="flex gap-2">
-        <input id="join-code-input" type="text" placeholder="Örn: MB-4829"
-          class="w-full px-4 py-2.5 rounded-xl bg-[#18060b] border border-rose-500/30 text-white placeholder-rose-300/30 font-mono text-sm uppercase focus:outline-none focus:border-rose-500" />
-        <button onclick="joinRoom()"
-          class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm transition shrink-0">
-          Katıl
-        </button>
-      </div>
+    <div class="menu-center">
+      <h1 class="game-title">LIAR'S TABLE</h1>
+      <p class="game-subtitle" data-i18n="subtitle">Bluff. Read the table. Survive the chamber.</p>
+
+      <button class="menu-btn primary" onclick="startSoloBots()" data-i18n="playBots">Play with Bots</button>
+      <button class="menu-btn" onclick="openCreateRoom()" data-i18n="createRoom">Create Room</button>
+      <button class="menu-btn" onclick="quickJoinRoom()" data-i18n="quickJoin">Quick Join</button>
+      <button class="menu-btn" onclick="startTutorial()" data-i18n="tutorial">Tutorial Mode</button>
     </div>
 
-    <div id="status-msg" class="mt-4 text-center text-xs text-rose-300/80"></div>
+    <div style="height: 20px;"></div>
   </div>
 
-  <!-- BAĞLANTI KURULUNCA AÇILAN OYUN ALANI -->
-  <div id="game-screen" class="hidden w-full max-w-2xl bg-[#16050a] border border-emerald-500/30 rounded-2xl p-6 sm:p-8 text-center">
-    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-bold mb-4">
-      <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-      <span>Bağlantı Kuruldu! Oda Aktif</span>
+  <!-- CREATE ROOM / LOBBY MODAL -->
+  <div id="room-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span class="modal-title" data-i18n="roomLobby">Room Lobby</span>
+        <button class="close-btn" onclick="closeRoomModal()">&times;</button>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" data-i18n="playerCount">Max Players</label>
+        <div class="count-selector">
+          <button class="count-btn" onclick="setMaxPlayers(2)" id="cnt-2">2</button>
+          <button class="count-btn" onclick="setMaxPlayers(3)" id="cnt-3">3</button>
+          <button class="count-btn active" onclick="setMaxPlayers(4)" id="cnt-4">4</button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" data-i18n="inviteLink">Invite Link (Share with Friends)</label>
+        <div class="invite-box">
+          <input type="text" id="invite-link-input" class="text-input" readonly />
+          <button class="copy-btn" onclick="copyInviteLink()" id="btn-copy-link" data-i18n="copy">Copy</button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" data-i18n="playersInRoom">Seats (Empty seats filled by Smart Bots)</label>
+        <div class="lobby-slots" id="lobby-slots-list"></div>
+      </div>
+
+      <button class="menu-btn primary" onclick="launchMultiplayerMatch()" data-i18n="startMatch">Start Match</button>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div id="settings-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span class="modal-title" data-i18n="settings">Settings</span>
+        <button class="close-btn" onclick="closeModal('settings-modal')">&times;</button>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" data-i18n="nickname">Your Name</label>
+        <input type="text" id="setting-name" class="text-input" maxlength="14" value="Player" onchange="updatePlayerName(this.value)" />
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" data-i18n="botDifficulty">Bot Intelligence</label>
+        <select id="setting-bot-ai" class="select-input">
+          <option value="smart" selected data-i18n="aiSmart">Tactical (Calculates Odds & Bluffs)</option>
+          <option value="aggressive" data-i18n="aiAggressive">Aggressive (Calls Liar Often)</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" data-i18n="soundEffects">Sound Effects</label>
+        <select id="setting-sound" class="select-input">
+          <option value="on" selected data-i18n="on">On</option>
+          <option value="off" data-i18n="off">Off</option>
+        </select>
+      </div>
+
+      <button class="menu-btn primary" onclick="closeModal('settings-modal')" data-i18n="done">Done</button>
+    </div>
+  </div>
+
+  <!-- GAME OVER MODAL -->
+  <div id="gameover-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <h2 class="modal-title" id="gameover-title">Victory!</h2>
+      <p id="gameover-desc" style="font-size:14px; color:rgba(245,239,230,0.8);"></p>
+      <button class="menu-btn primary" onclick="returnToMenu()" data-i18n="backToMenu">Main Menu</button>
+    </div>
+  </div>
+
+  <!-- MINIMAL IN-GAME HUD -->
+  <div id="game-hud">
+    <div class="hud-top">
+      <button class="btn-leave" onclick="returnToMenu()" data-i18n="exit">Exit</button>
+      <div class="table-badge">
+        <span data-i18n="tableCard">TABLE:</span>
+        <span class="highlight" id="hud-table-card">KING'S TABLE</span>
+      </div>
     </div>
 
-    <h2 class="text-2xl font-extrabold text-white">Oyun Başlamaya Hazır</h2>
-    <p id="role-info" class="text-xs text-rose-200/70 mt-1 mb-6"></p>
+    <div id="status-banner">Waiting...</div>
 
-    <!-- İki oyuncu arası veri alışverişi testi -->
-    <div class="bg-[#0b0204] border border-rose-500/20 rounded-xl p-6 mb-4">
-      <p class="text-sm text-rose-100 mb-4">Bağlantıyı test etmek için karşı tarafa sinyal gönder:</p>
-      <button onclick="sendPing()"
-        class="px-6 py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm transition">
-        👋 Rakibe Selam Gönder
+    <!-- Contextual Minimal Action Buttons -->
+    <div id="action-bar">
+      <button id="btn-call-liar" class="action-btn" onclick="humanCallLiar()" data-i18n="callLiar">LIAR!</button>
+      <button id="btn-play-cards" class="action-btn" onclick="humanPlaySelectedCards()" data-i18n="playCards">PLAY (1)</button>
+    </div>
+
+    <!-- Tutorial Guide Box -->
+    <div id="tutorial-overlay">
+      <p id="tutorial-text"></p>
+      <button id="tutorial-next-btn" onclick="nextTutorialStep()" data-i18n="next">Next</button>
+    </div>
+
+    <!-- Bottom-Left Chat -->
+    <div class="chat-wrapper">
+      <div id="chat-panel">
+        <div id="chat-messages"></div>
+        <form class="chat-input-row" onsubmit="sendChatMessage(event)">
+          <input type="text" id="chat-input" autocomplete="off" placeholder="Message..." />
+          <button type="submit" id="chat-send" data-i18n="send">Send</button>
+        </form>
+      </div>
+      <button id="btn-chat-toggle" onclick="toggleChat()">
+        <span>💬</span>
+        <span data-i18n="chat">Chat</span>
+        <span class="unread-dot" id="chat-unread"></span>
       </button>
-      <div id="chat-log" class="mt-4 text-xs text-amber-300 font-mono space-y-1"></div>
     </div>
   </div>
 
   <script>
-    let peer = null;
-    let conn = null;
-    let isHost = false;
+    /* =========================================================
+       1. LOCALIZATION (Starts in English as requested)
+    ========================================================= */
+    let currentLang = 'en';
 
-    // 4 haneli kısa oda kodu üret (Örn: MB-7391)
-    function generateRoomId() {
-      const num = Math.floor(1000 + Math.random() * 9000);
-      return `MB-${num}`;
+    const I18N = {
+      en: {
+        settings: "Settings",
+        subtitle: "Bluff. Read the table. Survive the chamber.",
+        playBots: "Play with Bots",
+        createRoom: "Create Room",
+        quickJoin: "Quick Join",
+        tutorial: "Tutorial Mode",
+        roomLobby: "Room Lobby",
+        playerCount: "Table Size (Players)",
+        inviteLink: "Invite Link",
+        copy: "Copy",
+        copied: "Copied!",
+        playersInRoom: "Players (Empty seats filled by Bots)",
+        startMatch: "Start Game",
+        nickname: "Your Name",
+        botDifficulty: "Bot Intelligence",
+        aiSmart: "Tactical (Smart Odds & Bluffs)",
+        aiAggressive: "Aggressive (High Suspicion)",
+        soundEffects: "Sound Effects",
+        on: "On",
+        off: "Off",
+        done: "Done",
+        exit: "Menu",
+        tableCard: "TABLE:",
+        callLiar: "LIAR!",
+        playCards: "PLAY",
+        chat: "Chat",
+        send: "Send",
+        next: "Got it",
+        backToMenu: "Back to Menu",
+        kingTable: "KING",
+        queenTable: "QUEEN",
+        aceTable: "ACE",
+        yourTurn: "Your turn — Tap cards on the table to select & play",
+        botTurn: "{name} is thinking...",
+        playedCards: "{name} placed {count} card(s) as {target}",
+        calledLiar: "{caller} called LIAR on {accused}!",
+        wasLying: "{accused} was LYING! Pulling the trigger...",
+        wasTruth: "{accused} told the TRUTH! {caller} pulls the trigger...",
+        survivedClick: "*CLICK* — Empty chamber! {name} survives.",
+        eliminatedBang: "*BANG!* — {name} is eliminated!",
+        youWin: "Victory! You are the last one at the table.",
+        youLose: "Eliminated! {winner} won the table.",
+        tut1: "Welcome! Each round declares a Table Card (King, Queen, or Ace). Jokers also count as the Table Card.",
+        tut2: "Tap 1 to 3 cards in front of you to select them. You can tell the truth or bluff with wrong cards.",
+        tut3: "When another player places cards, you can press 'LIAR!' if you think they bluffed. Whoever loses pulls the revolver trigger!"
+      },
+      tr: {
+        settings: "Ayarlar",
+        subtitle: "Blöf yap. Masayı oku. Tetikten kurtul.",
+        playBots: "Botlarla Oyna",
+        createRoom: "Oda Kur",
+        quickJoin: "Hızlı Katıl",
+        tutorial: "Öğretici Mod",
+        roomLobby: "Oda Lobisi",
+        playerCount: "Oda Kişi Sayısı",
+        inviteLink: "Davet Linki",
+        copy: "Kopyala",
+        copied: "Kopyalandı!",
+        playersInRoom: "Oyuncular (Boş yerlere Akıllı Bot gelir)",
+        startMatch: "Oyunu Başlat",
+        nickname: "Adınız",
+        botDifficulty: "Bot Zekası",
+        aiSmart: "Taktiksel (Olasılık & Akıllı Blöf)",
+        aiAggressive: "Agresif (Sık Yalancı Der)",
+        soundEffects: "Ses Efektleri",
+        on: "Açık",
+        off: "Kapalı",
+        done: "Tamam",
+        exit: "Menü",
+        tableCard: "MASA:",
+        callLiar: "YALANCI!",
+        playCards: "AT",
+        chat: "Sohbet",
+        send: "Gönder",
+        next: "Anladım",
+        backToMenu: "Ana Menüye Dön",
+        kingTable: "KRAL",
+        queenTable: "KRAVİÇE",
+        aceTable: "AS",
+        yourTurn: "Sıra sende — Masadaki kartlarına dokunup seç ve oyna",
+        botTurn: "{name} düşünüyor...",
+        playedCards: "{name}, {target} diyerek {count} kart attı",
+        calledLiar: "{caller}, {accused} için YALANCI dedi!",
+        wasLying: "{accused} YALAN SÖYLEDİ! Tetik çekiliyor...",
+        wasTruth: "{accused} DOĞRU SÖYLEDİ! {caller} tetiği çekiyor...",
+        survivedClick: "*TIK* — Boş kovan! {name} hayatta kaldı.",
+        eliminatedBang: "*GÜM!* — {name} elendi!",
+        youWin: "Kazandın! Masada hayatta kalan son kişi sensin.",
+        youLose: "Elendin! Masayı {winner} kazandı.",
+        tut1: "Hoş geldin! Her tur masada bir hedef kart belirlenir (Kral, Kraliçe veya As). Joker kartı her kartın yerine geçer.",
+        tut2: "Önündeki kartlara dokunarak 1 ila 3 kart seç. Doğru kartları atabilir veya farklı kartlarla blöf yapabilirsin.",
+        tut3: "Senden önceki oyuncu kart attığında yalan söylediğini düşünüyorsan 'YALANCI!' butonuna bas. Haksız çıkan Rus Ruleti tetiğini çeker!"
+      }
+    };
+
+    function t(key, vars = {}) {
+      let str = (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || key;
+      for (const [k, v] of Object.entries(vars)) {
+        str = str.replace(`{${k}}`, v);
+      }
+      return str;
     }
 
-    // Sayfa açıldığında URL'de davet kodu var mı kontrol et (?room=MB-XXXX)
-    window.addEventListener('DOMContentLoaded', () => {
-      const params = new URLSearchParams(window.location.search);
-      const invitedRoom = params.get('room');
-      if (invitedRoom) {
-        document.getElementById('join-code-input').value = invitedRoom.toUpperCase();
-        setStatus(`Davet bağlantısı algılandı (${invitedRoom}). Odaya bağlanılıyor...`);
-        setTimeout(() => joinRoom(), 600);
+    function setLanguage(lang) {
+      currentLang = lang;
+      document.getElementById('lang-en').classList.toggle('active', lang === 'en');
+      document.getElementById('lang-tr').classList.toggle('active', lang === 'tr');
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (key === 'playCards') {
+          updatePlayButtonLabel();
+        } else {
+          el.textContent = t(key);
+        }
+      });
+
+      document.getElementById('chat-input').placeholder = lang === 'tr' ? 'Mesaj yaz...' : 'Type a message...';
+      if (gameState.active) {
+        updateTableBadge();
+      }
+    }
+
+    /* =========================================================
+       2. PROCEDURAL WEB AUDIO (No external audio files needed)
+    ========================================================= */
+    const AudioEngine = {
+      ctx: null,
+      init() {
+        if (!this.ctx) {
+          this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+      },
+      playTone(freq, type, duration, vol = 0.15) {
+        if (document.getElementById('setting-sound').value === 'off') return;
+        this.init();
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+        gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + duration);
+      },
+      cardFlip() {
+        this.playTone(420, 'triangle', 0.08, 0.12);
+      },
+      clickEmpty() {
+        this.playTone(900, 'square', 0.05, 0.15);
+        setTimeout(() => this.playTone(1200, 'sine', 0.04, 0.1), 40);
+      },
+      bang() {
+        if (document.getElementById('setting-sound').value === 'off') return;
+        this.init();
+        const bufferSize = this.ctx.sampleRate * 0.45;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * 0.09));
+        }
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.45, this.ctx.currentTime);
+        noise.connect(gain);
+        gain.connect(this.ctx.destination);
+        noise.start();
+      }
+    };
+
+    /* =========================================================
+       3. FULLSCREEN HANDLER (PC, Tablet, Mobile)
+    ========================================================= */
+    document.getElementById('btn-fullscreen').addEventListener('click', () => {
+      const docEl = document.documentElement;
+      if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+        if (docEl.requestFullscreen) {
+          docEl.requestFullscreen().catch(() => {});
+        } else if (docEl.webkitRequestFullscreen) {
+          docEl.webkitRequestFullscreen();
+        }
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        } else if (document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        }
       }
     });
 
-    // 1. ODA OLUŞTUR (HOST)
-    function createRoom() {
-      const roomId = generateRoomId();
-      const createBtn = document.getElementById('create-btn');
-      createBtn.disabled = true;
-      createBtn.innerText = 'Oda oluşturuluyor...';
+    /* =========================================================
+       4. CLEAN 3D SCENE (Flat/Stylized Tavern Style - No Neon)
+    ========================================================= */
+    let scene, camera, renderer, raycaster, mouse;
+    let tableGroup, cardsGroup, charactersGroup, pileGroup, revolverMesh;
+    let handCardMeshes = [];
+    let opponentCardMeshes = [];
+    let characterModels = [];
 
-      peer = new Peer(roomId);
+    function init3D() {
+      const container = document.getElementById('canvas-container');
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x1b1410);
+      scene.fog = new THREE.FogExp2(0x1b1410, 0.045);
 
-      peer.on('open', (id) => {
-        isHost = true;
-        document.getElementById('created-room-info').classList.remove('hidden');
-        document.getElementById('my-room-code').value = id;
+      camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 100);
+      camera.position.set(0, 3.65, 4.35);
+      camera.lookAt(0, 0.65, 0);
 
-        // Davet linkini ana sitenin (parent) adresiyle oluştur
-        const baseUrl = window.parent ? window.parent.location.origin + window.parent.location.pathname : window.location.href.split('?')[0];
-        document.getElementById('my-invite-link').value = `${baseUrl}?room=${id}`;
-        createBtn.innerText = 'Oda Aktif';
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      container.appendChild(renderer.domElement);
+
+      raycaster = new THREE.Raycaster();
+      mouse = new THREE.Vector2();
+
+      // Warm Tavern Lighting (Flat/Natural look, no neon)
+      const hemiLight = new THREE.HemisphereLight(0xffe8cc, 0x3b281c, 0.75);
+      scene.add(hemiLight);
+
+      const overheadLamp = new THREE.SpotLight(0xffd7a3, 1.35, 18, Math.PI / 3, 0.45, 1);
+      overheadLamp.position.set(0, 6.2, 0.4);
+      overheadLamp.castShadow = true;
+      overheadLamp.shadow.mapSize.width = 1024;
+      overheadLamp.shadow.mapSize.height = 1024;
+      scene.add(overheadLamp);
+
+      // Room Floor & Walls (Simple clean flat-shaded tavern)
+      const floorGeo = new THREE.PlaneGeometry(24, 24);
+      const floorMat = new THREE.MeshLambertMaterial({ color: 0x241913 });
+      const floor = new THREE.Mesh(floorGeo, floorMat);
+      floor.rotation.x = -Math.PI / 2;
+      floor.position.y = -1.2;
+      floor.receiveShadow = true;
+      scene.add(floor);
+
+      // Hanging Lamp Shade
+      const lampGeo = new THREE.ConeGeometry(0.75, 0.45, 16, 1, true);
+      const lampMat = new THREE.MeshLambertMaterial({ color: 0x3d2b1f, side: THREE.DoubleSide });
+      const lampMesh = new THREE.Mesh(lampGeo, lampMat);
+      lampMesh.position.set(0, 5.2, 0);
+      scene.add(lampMesh);
+
+      // Wooden Round Table
+      tableGroup = new THREE.Group();
+      const topGeo = new THREE.CylinderGeometry(2.35, 2.35, 0.16, 36);
+      const woodMat = new THREE.MeshLambertMaterial({ color: 0x6b4226 });
+      const tableTop = new THREE.Mesh(topGeo, woodMat);
+      tableTop.receiveShadow = true;
+      tableTop.castShadow = true;
+      tableGroup.add(tableTop);
+
+      // Inner Table Felt (Warm dark olive/brown)
+      const feltGeo = new THREE.CylinderGeometry(2.05, 2.05, 0.17, 36);
+      const feltMat = new THREE.MeshLambertMaterial({ color: 0x3b4a36 });
+      const tableFelt = new THREE.Mesh(feltGeo, feltMat);
+      tableFelt.receiveShadow = true;
+      tableGroup.add(tableFelt);
+
+      // Table Pedestal
+      const legGeo = new THREE.CylinderGeometry(0.28, 0.45, 1.3, 16);
+      const legMesh = new THREE.Mesh(legGeo, woodMat);
+      legMesh.position.y = -0.65;
+      tableGroup.add(legMesh);
+
+      scene.add(tableGroup);
+
+      // Center Revolver Prop
+      buildRevolverProp();
+
+      charactersGroup = new THREE.Group();
+      cardsGroup = new THREE.Group();
+      pileGroup = new THREE.Group();
+      scene.add(charactersGroup);
+      scene.add(cardsGroup);
+      scene.add(pileGroup);
+
+      window.addEventListener('resize', onWindowResize);
+      renderer.domElement.addEventListener('pointerdown', onPointerDown);
+
+      animate();
+    }
+
+    function buildRevolverProp() {
+      revolverMesh = new THREE.Group();
+      const metalMat = new THREE.MeshStandardMaterial({ color: 0x4a4e54, roughness: 0.45, metalness: 0.65 });
+      const gripMat = new THREE.MeshLambertMaterial({ color: 0x4a2c18 });
+
+      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.42, 12), metalMat);
+      barrel.rotation.z = Math.PI / 2;
+      barrel.position.set(0.18, 0.06, 0);
+
+      const cylinder = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.14, 14), metalMat);
+      cylinder.rotation.z = Math.PI / 2;
+      cylinder.position.set(-0.04, 0.05, 0);
+
+      const grip = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.22, 0.06), gripMat);
+      grip.rotation.z = 0.35;
+      grip.position.set(-0.16, -0.05, 0);
+
+      revolverMesh.add(barrel, cylinder, grip);
+      revolverMesh.position.set(-0.65, 0.14, -0.2);
+      revolverMesh.rotation.y = 0.4;
+      scene.add(revolverMesh);
+    }
+
+    function createCardTexture(type, isBack = false) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 360;
+      const ctx = canvas.getContext('2d');
+
+      if (isBack) {
+        ctx.fillStyle = '#5c2626';
+        ctx.fillRect(0, 0, 256, 360);
+        ctx.strokeStyle = '#d4b483';
+        ctx.lineWidth = 14;
+        ctx.strokeRect(18, 18, 220, 324);
+        ctx.fillStyle = '#d4b483';
+        ctx.font = 'bold 42px Georgia, serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('LT', 128, 180);
+      } else {
+        // Warm parchment card face
+        ctx.fillStyle = '#f5ebd6';
+        ctx.fillRect(0, 0, 256, 360);
+        ctx.strokeStyle = '#3b2b1e';
+        ctx.lineWidth = 10;
+        ctx.strokeRect(12, 12, 232, 336);
+
+        const colors = {
+          K: '#8c2d2d',
+          Q: '#2d5473',
+          A: '#2b593f',
+          J: '#9e6220'
+        };
+        const symbols = {
+          K: '♔',
+          Q: '♕',
+          A: '♠',
+          J: '★'
+        };
+        const labels = {
+          K: 'KING',
+          Q: 'QUEEN',
+          A: 'ACE',
+          J: 'JOKER'
+        };
+
+        ctx.fillStyle = colors[type] || '#222';
+        ctx.font = 'bold 46px Georgia, serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(type, 28, 64);
+
+        ctx.font = '115px serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(symbols[type] || '?', 128, 175);
+
+        ctx.font = 'bold 28px sans-serif';
+        ctx.fillText(labels[type] || type, 128, 285);
+      }
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.anisotropy = 4;
+      return tex;
+    }
+
+    const cardTextures = {
+      BACK: null,
+      K: null,
+      Q: null,
+      A: null,
+      J: null
+    };
+
+    function ensureCardTextures() {
+      if (!cardTextures.BACK) {
+        cardTextures.BACK = createCardTexture('', true);
+        cardTextures.K = createCardTexture('K', false);
+        cardTextures.Q = createCardTexture('Q', false);
+        cardTextures.A = createCardTexture('A', false);
+        cardTextures.J = createCardTexture('J', false);
+      }
+    }
+
+    function create3DCard(type, faceUp = true) {
+      ensureCardTextures();
+      const geo = new THREE.BoxGeometry(0.46, 0.012, 0.66);
+      const sideMat = new THREE.MeshLambertMaterial({ color: 0xe6d8be });
+      const topMat = new THREE.MeshLambertMaterial({ map: faceUp ? cardTextures[type] : cardTextures.BACK });
+      const botMat = new THREE.MeshLambertMaterial({ map: cardTextures.BACK });
+
+      // Box faces: +x, -x, +y (top), -y (bottom), +z, -z
+      const mesh = new THREE.Mesh(geo, [sideMat, sideMat, topMat, botMat, sideMat, sideMat]);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      mesh.userData = { cardType: type, selected: false, baseY: 0 };
+      return mesh;
+    }
+
+    function createStylizedCharacter(seatIndex, name, colorHex) {
+      const group = new THREE.Group();
+
+      // Torso (Clean flat/stylized look like How to Fish)
+      const bodyMat = new THREE.MeshLambertMaterial({ color: colorHex });
+      const skinMat = new THREE.MeshLambertMaterial({ color: 0xe0b18c });
+      const darkMat = new THREE.MeshLambertMaterial({ color: 0x1f1916 });
+
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.42, 0.95, 16), bodyMat);
+      torso.position.y = 0.45;
+      torso.castShadow = true;
+      group.add(torso);
+
+      // Head
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.28, 18, 18), skinMat);
+      head.position.y = 1.15;
+      head.castShadow = true;
+      group.add(head);
+
+      // Hat / Hair cap
+      const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.29, 0.31, 0.14, 16), darkMat);
+      hat.position.y = 1.35;
+      group.add(hat);
+
+      // Expressive Eyes
+      const eyeGeo = new THREE.SphereGeometry(0.035, 10, 10);
+      const eyeL = new THREE.Mesh(eyeGeo, darkMat);
+      eyeL.position.set(-0.09, 1.18, 0.25);
+      const eyeR = new THREE.Mesh(eyeGeo, darkMat);
+      eyeR.position.set(0.09, 1.18, 0.25);
+      group.add(eyeL, eyeR);
+
+      // Floating Name Tag above head
+      const nameCanvas = document.createElement('canvas');
+      nameCanvas.width = 256;
+      nameCanvas.height = 64;
+      const nctx = nameCanvas.getContext('2d');
+      nctx.fillStyle = 'rgba(20,15,12,0.75)';
+      nctx.fillRect(16, 8, 224, 48);
+      nctx.fillStyle = '#f5efe6';
+      nctx.font = 'bold 26px sans-serif';
+      nctx.textAlign = 'center';
+      nctx.textBaseline = 'middle';
+      nctx.fillText(name, 128, 32);
+
+      const spriteMat = new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(nameCanvas) });
+      const sprite = new THREE.Sprite(spriteMat);
+      sprite.position.set(0, 1.72, 0);
+      sprite.scale.set(1.3, 0.32, 1);
+      group.add(sprite);
+
+      group.userData = { head, torso, seatIndex };
+      return group;
+    }
+
+    function onWindowResize() {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      // Adjust camera slightly for portrait mobile screens so all cards remain visible
+      if (camera.aspect < 0.85) {
+        camera.position.set(0, 4.35, 5.1);
+      } else {
+        camera.position.set(0, 3.65, 4.35);
+      }
+      camera.lookAt(0, 0.65, 0);
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    }
+
+    /* =========================================================
+       5. MULTIPLAYER / ROOM LOBBY (PeerJS + Smart Bot Fill)
+    ========================================================= */
+    const roomState = {
+      maxPlayers: 4,
+      roomCode: '',
+      isHost: true,
+      peer: null,
+      connections: [],
+      players: []
+    };
+
+    function getPlayerName() {
+      return (document.getElementById('setting-name').value || 'Player').trim();
+    }
+
+    function updatePlayerName(val) {
+      if (roomState.players.length > 0) {
+        roomState.players[0].name = val.trim() || 'Player';
+        renderLobbySlots();
+      }
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function setMaxPlayers(n) {
+      roomState.maxPlayers = n;
+      [2, 3, 4].forEach(num => {
+        document.getElementById(`cnt-${num}`).classList.toggle('active', num === n);
       });
+      renderLobbySlots();
+    }
 
-      // Rakip odaya bağlandığında tetiklenir
-      peer.on('connection', (connection) => {
-        conn = connection;
-        setupConnectionHandlers();
-      });
+    function openCreateRoom(existingCode = null) {
+      roomState.isHost = !existingCode;
+      roomState.roomCode = existingCode || Math.random().toString(36).substring(2, 8).toUpperCase();
+      roomState.players = [{ id: 'local', name: getPlayerName(), isBot: false }];
 
-      peer.on('error', (err) => {
-        setStatus('Hata oluştu: ' + err.type);
-        createBtn.disabled = false;
-        createBtn.innerText = 'Tekrar Dene';
+      const baseUrl = window.location.href.split('?')[0];
+      document.getElementById('invite-link-input').value = `${baseUrl}?room=${roomState.roomCode}`;
+
+      setupPeerNetwork(roomState.roomCode, roomState.isHost);
+      renderLobbySlots();
+      openModal('room-modal');
+    }
+
+    function quickJoinRoom() {
+      // Simulates finding an open lobby immediately and populating with bots/players
+      openCreateRoom();
+      const botNames = ['Arthur', 'Clara', 'Viktor'];
+      const fillCount = Math.floor(Math.random() * 2) + 1;
+      for (let i = 0; i < fillCount; i++) {
+        roomState.players.push({ id: `bot_${i}`, name: botNames[i], isBot: true });
+      }
+      renderLobbySlots();
+    }
+
+    function setupPeerNetwork(code, isHost) {
+      if (roomState.peer) {
+        try { roomState.peer.destroy(); } catch (e) {}
+      }
+      if (typeof Peer === 'undefined') return;
+
+      const peerId = isHost ? `liarstable_${code}` : undefined;
+      try {
+        const peer = new Peer(peerId);
+        roomState.peer = peer;
+
+        peer.on('open', () => {
+          if (!isHost) {
+            const conn = peer.connect(`liarstable_${code}`);
+            conn.on('open', () => {
+              conn.send({ type: 'JOIN', name: getPlayerName() });
+            });
+            conn.on('data', handleNetworkData);
+            roomState.connections.push(conn);
+          }
+        });
+
+        peer.on('connection', conn => {
+          roomState.connections.push(conn);
+          conn.on('data', data => {
+            if (data.type === 'JOIN' && roomState.players.length < roomState.maxPlayers) {
+              roomState.players.push({ id: conn.peer, name: data.name || 'Guest', isBot: false });
+              renderLobbySlots();
+              broadcastNetwork({ type: 'LOBBY_SYNC', players: roomState.players, maxPlayers: roomState.maxPlayers });
+            } else {
+              handleNetworkData(data);
+            }
+          });
+        });
+      } catch (e) {
+        // Offline / local fallback works seamlessly with bots
+      }
+    }
+
+    function broadcastNetwork(payload) {
+      roomState.connections.forEach(c => {
+        if (c && c.open) c.send(payload);
       });
     }
 
-    // 2. ODAYA KATIL (GUEST)
-    function joinRoom() {
-      const targetId = document.getElementById('join-code-input').value.trim().toUpperCase();
-      if (!targetId) {
-        setStatus('Lütfen geçerli bir oda kodu girin.');
+    function handleNetworkData(data) {
+      if (data.type === 'LOBBY_SYNC') {
+        roomState.players = data.players;
+        roomState.maxPlayers = data.maxPlayers;
+        renderLobbySlots();
+      } else if (data.type === 'CHAT') {
+        appendChatMessage(data.sender, data.text);
+      }
+    }
+
+    function renderLobbySlots() {
+      const list = document.getElementById('lobby-slots-list');
+      list.innerHTML = '';
+      const botPool = ['Arthur', 'Clara', 'Viktor', 'Elena'];
+
+      for (let i = 0; i < roomState.maxPlayers; i++) {
+        const p = roomState.players[i];
+        const row = document.createElement('div');
+        row.className = 'slot-row';
+        if (p) {
+          row.innerHTML = `<span>${i + 1}. ${p.name}</span><span style="color:#e89b4c;">${p.isBot ? 'Bot' : 'Player'}</span>`;
+        } else {
+          row.innerHTML = `<span style="opacity:0.65;">${i + 1}. ${botPool[i]}</span><span style="opacity:0.55;">Smart Bot</span>`;
+        }
+        list.appendChild(row);
+      }
+    }
+
+    function copyInviteLink() {
+      const input = document.getElementById('invite-link-input');
+      input.select();
+      input.setSelectionRange(0, 99999);
+      navigator.clipboard?.writeText(input.value);
+      const btn = document.getElementById('btn-copy-link');
+      btn.textContent = t('copied');
+      setTimeout(() => { btn.textContent = t('copy'); }, 1800);
+    }
+
+    function closeRoomModal() {
+      closeModal('room-modal');
+    }
+
+    /* =========================================================
+       6. LIAR'S BAR CORE GAMEPLAY & SMART BOT AI
+    ========================================================= */
+    const gameState = {
+      active: false,
+      tutorialMode: false,
+      tutorialStep: 0,
+      players: [], // { name, isBot, hand: [], alive: true, chamberPos: 0, bulletPos: 0, seatIdx: 0 }
+      tableCard: 'K', // 'K', 'Q', 'A'
+      turnIndex: 0,
+      lastPlay: null, // { playerIndex, cards: [], claimedType }
+      busy: false
+    };
+
+    function startSoloBots() {
+      roomState.maxPlayers = 4;
+      roomState.players = [{ id: 'local', name: getPlayerName(), isBot: false }];
+      launchMultiplayerMatch(false);
+    }
+
+    function startTutorial() {
+      roomState.maxPlayers = 2;
+      roomState.players = [{ id: 'local', name: getPlayerName(), isBot: false }];
+      launchMultiplayerMatch(true);
+    }
+
+    function launchMultiplayerMatch(isTutorial = false) {
+      closeModal('room-modal');
+      closeModal('gameover-modal');
+
+      const botNames = ['Arthur', 'Clara', 'Viktor', 'Elena'];
+      const fullPlayers = [];
+
+      for (let i = 0; i < roomState.maxPlayers; i++) {
+        if (roomState.players[i]) {
+          fullPlayers.push({
+            name: roomState.players[i].name,
+            isBot: roomState.players[i].isBot,
+            hand: [],
+            alive: true,
+            chamberPos: 0,
+            bulletPos: Math.floor(Math.random() * 6),
+            seatIdx: i
+          });
+        } else {
+          fullPlayers.push({
+            name: botNames[i],
+            isBot: true,
+            hand: [],
+            alive: true,
+            chamberPos: 0,
+            bulletPos: Math.floor(Math.random() * 6),
+            seatIdx: i
+          });
+        }
+      }
+
+      gameState.players = fullPlayers;
+      gameState.active = true;
+      gameState.tutorialMode = isTutorial;
+      gameState.tutorialStep = 0;
+      gameState.busy = false;
+
+      document.getElementById('menu-screen').style.display = 'none';
+      document.getElementById('game-hud').style.display = 'block';
+      document.getElementById('chat-messages').innerHTML = '';
+
+      buildTableSeats3D();
+      startNewRound();
+
+      if (isTutorial) {
+        showTutorialStep(0);
+      }
+    }
+
+    function returnToMenu() {
+      gameState.active = false;
+      gameState.tutorialMode = false;
+      closeModal('gameover-modal');
+      document.getElementById('tutorial-overlay').style.display = 'none';
+      document.getElementById('game-hud').style.display = 'none';
+      document.getElementById('menu-screen').style.display = 'flex';
+    }
+
+    function buildTableSeats3D() {
+      while (charactersGroup.children.length > 0) {
+        charactersGroup.remove(charactersGroup.children[0]);
+      }
+      characterModels = [];
+
+      const count = gameState.players.length;
+      const outfitColors = [0x3b5998, 0x8c3b3b, 0x3b6e52, 0x7a5c32];
+
+      // Seat 0 is always the human camera at angle 0 (+Z)
+      gameState.players.forEach((p, idx) => {
+        if (idx === 0) return; // Local player is first-person view
+        let angle;
+        if (count === 2) angle = Math.PI;
+        else if (count === 3) angle = idx === 1 ? Math.PI * 0.72 : -Math.PI * 0.72;
+        else angle = (idx * Math.PI) / 2;
+
+        const dist = 2.65;
+        const charMesh = createStylizedCharacter(idx, p.name, outfitColors[idx % outfitColors.length]);
+        charMesh.position.set(Math.sin(angle) * dist, -0.55, Math.cos(angle) * dist);
+        charMesh.lookAt(0, 0.6, 0);
+        charactersGroup.add(charMesh);
+        characterModels[idx] = charMesh;
+      });
+    }
+
+    function startNewRound() {
+      if (!gameState.active) return;
+
+      // Clear center pile
+      while (pileGroup.children.length > 0) {
+        pileGroup.remove(pileGroup.children[0]);
+      }
+
+      const tableTypes = ['K', 'Q', 'A'];
+      gameState.tableCard = tableTypes[Math.floor(Math.random() * tableTypes.length)];
+      gameState.lastPlay = null;
+      gameState.busy = false;
+      updateTableBadge();
+
+      // Build 20-card Liar's Deck: 6 Kings, 6 Queens, 6 Aces, 2 Jokers
+      const deck = [
+        'K','K','K','K','K','K',
+        'Q','Q','Q','Q','Q','Q',
+        'A','A','A','A','A','A',
+        'J','J'
+      ];
+      for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
+
+      gameState.players.forEach(p => {
+        p.hand = p.alive ? deck.splice(0, 5) : [];
+      });
+
+      // Ensure turn starts on an alive player
+      while (!gameState.players[gameState.turnIndex].alive) {
+        gameState.turnIndex = (gameState.turnIndex + 1) % gameState.players.length;
+      }
+
+      renderAllHands3D();
+      processTurn();
+    }
+
+    function updateTableBadge() {
+      const map = { K: 'kingTable', Q: 'queenTable', A: 'aceTable' };
+      document.getElementById('hud-table-card').textContent = t(map[gameState.tableCard]);
+    }
+
+    function renderAllHands3D() {
+      while (cardsGroup.children.length > 0) {
+        cardsGroup.remove(cardsGroup.children[0]);
+      }
+      handCardMeshes = [];
+      opponentCardMeshes = [];
+
+      // Render Local Player's Hand (Face Up, tilted toward camera)
+      const me = gameState.players[0];
+      if (me && me.alive) {
+        const n = me.hand.length;
+        const spacing = 0.52;
+        const startX = -((n - 1) * spacing) / 2;
+
+        me.hand.forEach((cardType, idx) => {
+          const cardMesh = create3DCard(cardType, true);
+          const x = startX + idx * spacing;
+          const arcZ = 1.62 + Math.abs(idx - (n - 1) / 2) * 0.04;
+          cardMesh.position.set(x, 0.34, arcZ);
+          cardMesh.rotation.x = -0.62;
+          cardMesh.rotation.z = -(idx - (n - 1) / 2) * 0.06;
+          cardMesh.userData.baseY = 0.34;
+          cardMesh.userData.handIndex = idx;
+          cardsGroup.add(cardMesh);
+          handCardMeshes.push(cardMesh);
+        });
+      }
+
+      // Render Opponent Card Backs in front of them
+      const count = gameState.players.length;
+      gameState.players.forEach((p, idx) => {
+        if (idx === 0 || !p.alive) return;
+        let angle;
+        if (count === 2) angle = Math.PI;
+        else if (count === 3) angle = idx === 1 ? Math.PI * 0.72 : -Math.PI * 0.72;
+        else angle = (idx * Math.PI) / 2;
+
+        const dist = 1.65;
+        const cx = Math.sin(angle) * dist;
+        const cz = Math.cos(angle) * dist;
+
+        for (let c = 0; c < p.hand.length; c++) {
+          const backCard = create3DCard('K', false);
+          const offset = (c - (p.hand.length - 1) / 2) * 0.16;
+          backCard.position.set(
+            cx + Math.cos(angle) * offset,
+            0.12 + c * 0.005,
+            cz - Math.sin(angle) * offset
+          );
+          backCard.rotation.y = angle + (c - 2) * 0.08;
+          cardsGroup.add(backCard);
+        }
+      });
+
+      updateActionButtons();
+    }
+
+    function onPointerDown(event) {
+      if (!gameState.active || gameState.busy || gameState.turnIndex !== 0) return;
+
+      const rect = renderer.domElement.getBoundingClientRect();
+      mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+      mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+
+      raycaster.setFromCamera(mouse, camera);
+      const intersects = raycaster.intersectObjects(handCardMeshes);
+
+      if (intersects.length > 0) {
+        const hit = intersects[0].object;
+        const selectedCount = handCardMeshes.filter(m => m.userData.selected).length;
+
+        if (!hit.userData.selected && selectedCount >= 3) {
+          return; // Max 3 cards per play in Liar's Bar
+        }
+
+        hit.userData.selected = !hit.userData.selected;
+        AudioEngine.cardFlip();
+        updateActionButtons();
+      }
+    }
+
+    function updatePlayButtonLabel() {
+      const count = handCardMeshes.filter(m => m.userData.selected).length;
+      const btn = document.getElementById('btn-play-cards');
+      btn.textContent = `${t('playCards')} (${count})`;
+    }
+
+    function updateActionButtons() {
+      const btnPlay = document.getElementById('btn-play-cards');
+      const btnLiar = document.getElementById('btn-call-liar');
+
+      if (!gameState.active || gameState.busy || gameState.turnIndex !== 0) {
+        btnPlay.style.display = 'none';
+        btnLiar.style.display = 'none';
         return;
       }
 
-      setStatus(`${targetId} odasına bağlanılıyor...`);
-      peer = new Peer();
+      const selectedCount = handCardMeshes.filter(m => m.userData.selected).length;
+      btnPlay.style.display = selectedCount > 0 ? 'inline-block' : 'none';
+      updatePlayButtonLabel();
 
-      peer.on('open', () => {
-        isHost = false;
-        conn = peer.connect(targetId);
-        setupConnectionHandlers();
-      });
-
-      peer.on('error', (err) => {
-        setStatus('Oda bulunamadı veya bağlantı hatası: ' + err.type);
-      });
+      // Can call LIAR if someone played right before us
+      btnLiar.style.display = gameState.lastPlay !== null ? 'inline-block' : 'none';
     }
 
-    // Bağlantı kurulduktan sonraki ortak dinleyiciler
-    function setupConnectionHandlers() {
-      conn.on('open', () => {
-        document.getElementById('lobby-screen').classList.add('hidden');
-        document.getElementById('game-screen').classList.remove('hidden');
-        document.getElementById('role-info').innerText = isHost
-          ? 'Rolün: Oda Kurucusu (Host)'
-          : 'Rolün: Misafir Oyuncu (Guest)';
-      });
-
-      // Karşı taraftan veri geldiğinde
-      conn.on('data', (data) => {
-        const log = document.getElementById('chat-log');
-        log.innerHTML += `<div>[Rakip]: ${data.message}</div>`;
-      });
-
-      conn.on('close', () => {
-        alert('Rakibin bağlantısı koptu!');
-        location.reload();
-      });
+    function setStatus(text) {
+      document.getElementById('status-banner').textContent = text;
     }
 
-    // Rakibe test verisi gönder
-    function sendPing() {
-      if (conn && conn.open) {
-        const msg = 'Selam! Oyuna hazırım.';
-        conn.send({ type: 'ping', message: msg });
-        document.getElementById('chat-log').innerHTML += `<div class="text-rose-300">[Sen]: ${msg}</div>`;
+    function processTurn() {
+      if (!gameState.active) return;
+
+      // Check if only 1 player has cards left (force liar call if no one else has cards)
+      const activeWithCards = gameState.players.filter(p => p.alive && p.hand.length > 0);
+      const currentPlayer = gameState.players[gameState.turnIndex];
+
+      if (!currentPlayer.alive || currentPlayer.hand.length === 0) {
+        // If current player has 0 cards, check if lastPlay exists -> next player must call liar or new round
+        if (activeWithCards.length <= 1 && gameState.lastPlay) {
+          if (currentPlayer.isBot) {
+            setTimeout(() => executeLiarCall(gameState.turnIndex), 900);
+          } else {
+            setStatus(t('yourTurn'));
+            updateActionButtons();
+          }
+          return;
+        }
+        advanceTurnIndex();
+        processTurn();
+        return;
+      }
+
+      if (gameState.turnIndex === 0) {
+        setStatus(t('yourTurn'));
+        updateActionButtons();
+      } else {
+        updateActionButtons();
+        setStatus(t('botTurn', { name: currentPlayer.name }));
+        const thinkTime = 1200 + Math.random() * 900;
+        setTimeout(() => runSmartBotTurn(gameState.turnIndex), thinkTime);
       }
     }
 
-    function copyText(elementId, successText) {
-      const input = document.getElementById(elementId);
-      input.select();
-      navigator.clipboard.writeText(input.value);
-      setStatus(successText);
+    function advanceTurnIndex() {
+      do {
+        gameState.turnIndex = (gameState.turnIndex + 1) % gameState.players.length;
+      } while (!gameState.players[gameState.turnIndex].alive);
     }
 
-    function setStatus(msg) {
-      document.getElementById('status-msg').innerText = msg;
+    function humanPlaySelectedCards() {
+      if (gameState.busy || gameState.turnIndex !== 0) return;
+      const selectedIndices = [];
+      handCardMeshes.forEach(m => {
+        if (m.userData.selected) selectedIndices.push(m.userData.handIndex);
+      });
+      if (selectedIndices.length === 0 || selectedIndices.length > 3) return;
+
+      executePlayCards(0, selectedIndices);
     }
+
+    function humanCallLiar() {
+      if (gameState.busy || gameState.turnIndex !== 0 || !gameState.lastPlay) return;
+      executeLiarCall(0);
+    }
+
+    /* =========================================================
+       SMART BOT AI (Evaluates odds, card counts, and bluffs)
+    ========================================================= */
+    function runSmartBotTurn(botIdx) {
+      if (!gameState.active || gameState.busy || gameState.turnIndex !== botIdx) return;
+
+      const bot = gameState.players[botIdx];
+      const aiMode = document.getElementById('setting-bot-ai').value;
+      const target = gameState.tableCard;
+
+      // 1. Decide whether to call LIAR on the previous play
+      if (gameState.lastPlay) {
+        const prev = gameState.lastPlay;
+        const prevCount = prev.cards.length;
+
+        // Count how many valid target/joker cards the bot holds itself
+        const botValidCards = bot.hand.filter(c => c === target || c === 'J').length;
+        // Total valid cards in deck is 8 (6 target + 2 Jokers)
+        const remainingPossibleValid = Math.max(0, 8 - botValidCards);
+
+        let suspicion = 0.12;
+        if (prevCount === 3) suspicion += 0.36;
+        else if (prevCount === 2) suspicion += 0.16;
+
+        if (botValidCards >= 3) suspicion += 0.25;
+        if (remainingPossibleValid < prevCount) suspicion = 0.98; // Mathematically impossible!
+        if (aiMode === 'aggressive') suspicion += 0.18;
+
+        // If previous player emptied their hand, must call liar!
+        const prevPlayer = gameState.players[prev.playerIndex];
+        if (prevPlayer.hand.length === 0) suspicion = 1.0;
+
+        if (Math.random() < suspicion) {
+          executeLiarCall(botIdx);
+          return;
+        }
+      }
+
+      // 2. Otherwise, choose cards to play (Truth vs Tactical Bluff)
+      const matchingIndices = [];
+      const nonMatchingIndices = [];
+
+      bot.hand.forEach((c, i) => {
+        if (c === target || c === 'J') matchingIndices.push(i);
+        else nonMatchingIndices.push(i);
+      });
+
+      let chosenIndices = [];
+      if (matchingIndices.length > 0 && (Math.random() < 0.72 || nonMatchingIndices.length === 0)) {
+        // Play 1 to 2 matching cards honestly
+        const takeCount = Math.min(matchingIndices.length, Math.random() < 0.35 ? 2 : 1);
+        chosenIndices = matchingIndices.slice(0, takeCount);
+      } else {
+        // Bluff with 1 or 2 non-matching cards
+        const bluffCount = Math.min(nonMatchingIndices.length, Math.random() < 0.3 ? 2 : 1);
+        chosenIndices = nonMatchingIndices.slice(0, bluffCount);
+      }
+
+      if (chosenIndices.length === 0) chosenIndices = [0];
+      executePlayCards(botIdx, chosenIndices);
+    }
+
+    function executePlayCards(playerIdx, cardIndices) {
+      gameState.busy = true;
+      updateActionButtons();
+
+      const player = gameState.players[playerIdx];
+      // Sort descending so splice doesn't shift indices
+      const sorted = [...cardIndices].sort((a, b) => b - a);
+      const playedCards = [];
+
+      sorted.forEach(idx => {
+        playedCards.push(player.hand[idx]);
+        player.hand.splice(idx, 1);
+      });
+
+      gameState.lastPlay = {
+        playerIndex: playerIdx,
+        cards: playedCards,
+        claimedType: gameState.tableCard
+      };
+
+      AudioEngine.cardFlip();
+
+      // Add face-down cards to center table pile
+      playedCards.forEach((_, i) => {
+        const pileCard = create3DCard('K', false);
+        pileCard.position.set(
+          (Math.random() - 0.5) * 0.35,
+          0.11 + pileGroup.children.length * 0.014,
+          (Math.random() - 0.5) * 0.35
+        );
+        pileCard.rotation.y = Math.random() * Math.PI * 2;
+        pileGroup.add(pileCard);
+      });
+
+      const targetName = t({ K: 'kingTable', Q: 'queenTable', A: 'aceTable' }[gameState.tableCard]);
+      setStatus(t('playedCards', { name: player.name, count: playedCards.length, target: targetName }));
+
+      // Bot occasional chat banter
+      if (player.isBot && Math.random() < 0.25) {
+        const lines = currentLang === 'tr'
+          ? ['Bu tur temiz oynuyorum.', 'Bakalım kim cesaret edecek.', 'Çok emin görünüyorum.']
+          : ['Easy play.', 'Let us see who doubts me.', 'Cleanest hand tonight.'];
+        appendChatMessage(player.name, lines[Math.floor(Math.random() * lines.length)]);
+      }
+
+      renderAllHands3D();
+
+      setTimeout(() => {
+        gameState.busy = false;
+        advanceTurnIndex();
+        processTurn();
+      }, 1150);
+    }
+
+    function executeLiarCall(callerIdx) {
+      gameState.busy = true;
+      updateActionButtons();
+
+      const caller = gameState.players[callerIdx];
+      const accusedIdx = gameState.lastPlay.playerIndex;
+      const accused = gameState.players[accusedIdx];
+      const playedCards = gameState.lastPlay.cards;
+      const target = gameState.tableCard;
+
+      setStatus(t('calledLiar', { caller: caller.name, accused: accused.name }));
+
+      // Reveal the played cards face-up in the center of the table!
+      while (pileGroup.children.length > 0) {
+        pileGroup.remove(pileGroup.children[0]);
+      }
+
+      const startX = -((playedCards.length - 1) * 0.52) / 2;
+      playedCards.forEach((cType, i) => {
+        const revealed = create3DCard(cType, true);
+        revealed.position.set(startX + i * 0.52, 0.22, 0);
+        revealed.rotation.x = -0.15;
+        pileGroup.add(revealed);
+      });
+      AudioEngine.cardFlip();
+
+      // Check if ALL played cards match target OR Joker ('J')
+      const isTruth = playedCards.every(c => c === target || c === 'J');
+      const loserIdx = isTruth ? callerIdx : accusedIdx;
+      const loser = gameState.players[loserIdx];
+
+      setTimeout(() => {
+        if (isTruth) {
+          setStatus(t('wasTruth', { accused: accused.name, caller: caller.name }));
+        } else {
+          setStatus(t('wasLying', { accused: accused.name }));
+        }
+
+        // Trigger Russian Roulette after dramatic pause
+        setTimeout(() => {
+          triggerRussianRoulette(loserIdx);
+        }, 1600);
+      }, 1400);
+    }
+
+    function triggerRussianRoulette(loserIdx) {
+      const loser = gameState.players[loserIdx];
+      const isFatal = loser.chamberPos === loser.bulletPos;
+      loser.chamberPos++;
+
+      if (isFatal) {
+        AudioEngine.bang();
+        loser.alive = false;
+        setStatus(t('eliminatedBang', { name: loser.name }));
+
+        // Visually slump eliminated bot
+        if (characterModels[loserIdx]) {
+          characterModels[loserIdx].rotation.x = 0.65;
+          characterModels[loserIdx].position.y = -0.85;
+        }
+      } else {
+        AudioEngine.clickEmpty();
+        setStatus(t('survivedClick', { name: loser.name }));
+      }
+
+      setTimeout(() => {
+        const survivors = gameState.players.filter(p => p.alive);
+        if (survivors.length <= 1) {
+          endMatch(survivors[0]);
+        } else {
+          gameState.turnIndex = loser.alive ? loserIdx : survivors[0].seatIdx;
+          startNewRound();
+        }
+      }, 2000);
+    }
+
+    function endMatch(winner) {
+      gameState.active = false;
+      const isHumanWinner = winner && winner.seatIdx === 0;
+      document.getElementById('gameover-title').textContent = isHumanWinner ? '🏆' : '💀';
+      document.getElementById('gameover-desc').textContent = isHumanWinner
+        ? t('youWin')
+        : t('youLose', { winner: winner ? winner.name : 'Bot' });
+      openModal('gameover-modal');
+    }
+
+    /* =========================================================
+       7. TUTORIAL MODE FLOW
+    ========================================================= */
+    function showTutorialStep(step) {
+      const keys = ['tut1', 'tut2', 'tut3'];
+      if (step >= keys.length) {
+        document.getElementById('tutorial-overlay').style.display = 'none';
+        gameState.tutorialMode = false;
+        return;
+      }
+      document.getElementById('tutorial-text').textContent = t(keys[step]);
+      document.getElementById('tutorial-overlay').style.display = 'flex';
+    }
+
+    function nextTutorialStep() {
+      gameState.tutorialStep++;
+      showTutorialStep(gameState.tutorialStep);
+    }
+
+    /* =========================================================
+       8. BOTTOM-LEFT CHAT SYSTEM
+    ========================================================= */
+    function toggleChat() {
+      const panel = document.getElementById('chat-panel');
+      panel.classList.toggle('open');
+      if (panel.classList.contains('open')) {
+        document.getElementById('chat-unread').style.display = 'none';
+        document.getElementById('chat-input').focus();
+      }
+    }
+
+    function sendChatMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const sender = getPlayerName();
+      appendChatMessage(sender, text);
+      broadcastNetwork({ type: 'CHAT', sender, text });
+      input.value = '';
+
+      // Smart bot reply if playing with bots
+      const aliveBots = gameState.players.filter(p => p.isBot && p.alive);
+      if (aliveBots.length > 0 && Math.random() < 0.65) {
+        const responder = aliveBots[Math.floor(Math.random() * aliveBots.length)];
+        setTimeout(() => {
+          const replies = currentLang === 'tr'
+            ? ['Bakacağız bakalım...', 'Kartlarına güveniyorsun herhalde!', 'Beni kandıramazsın.']
+            : ['We will see about that...', 'Sounds like a bluff to me!', 'Keep talking, I am watching your cards.'];
+          appendChatMessage(responder.name, replies[Math.floor(Math.random() * replies.length)]);
+        }, 900);
+      }
+    }
+
+    function appendChatMessage(sender, text) {
+      const box = document.getElementById('chat-messages');
+      const line = document.createElement('div');
+      line.className = 'chat-msg';
+      line.innerHTML = `<strong>${escapeHTML(sender)}:</strong> ${escapeHTML(text)}`;
+      box.appendChild(line);
+      box.scrollTop = box.scrollHeight;
+
+      const panel = document.getElementById('chat-panel');
+      if (!panel.classList.contains('open')) {
+        document.getElementById('chat-unread').style.display = 'inline-block';
+      }
+    }
+
+    function escapeHTML(str) {
+      return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    /* =========================================================
+       9. ANIMATION LOOP & URL INVITE AUTO-JOIN
+    ========================================================= */
+    let clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const tSec = clock.getElapsedTime();
+
+      // Smooth card hover/selection elevation
+      handCardMeshes.forEach((mesh, i) => {
+        const targetY = mesh.userData.baseY + (mesh.userData.selected ? 0.18 : 0);
+        mesh.position.y += (targetY - mesh.position.y) * 0.18;
+      });
+
+      // Subtle breathing idle animation for 3D characters
+      characterModels.forEach((char, idx) => {
+        if (!char || !gameState.players[idx]?.alive) return;
+        char.userData.head.position.y = 1.15 + Math.sin(tSec * 2.2 + idx) * 0.015;
+        // Look slightly toward active turn player
+        if (gameState.active && gameState.turnIndex === idx) {
+          char.userData.head.rotation.z = Math.sin(tSec * 3) * 0.06;
+        } else {
+          char.userData.head.rotation.z = 0;
+        }
+      });
+
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      init3D();
+      onWindowResize();
+      setLanguage('en'); // Starts in English by default
+
+      // Handle ?room=CODE invite links from index.html or direct URL
+      const params = new URLSearchParams(window.location.search);
+      const inviteRoom = params.get('room');
+      if (inviteRoom) {
+        openCreateRoom(inviteRoom);
+      }
+    });
   </script>
 </body>
 </html>

@@ -449,6 +449,32 @@
           </div>
         </div>
 
+        <!-- DAILY SPIN WHEEL -->
+        <div class="rounded-2xl bg-[#140509] border border-rose-500/25 p-6 sm:p-8 grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+          <div class="relative mx-auto w-64 h-64 sm:w-72 sm:h-72">
+            <div class="absolute -top-3 left-1/2 -translate-x-1/2 z-20"
+              style="width:0;height:0;border-left:12px solid transparent;border-right:12px solid transparent;border-top:24px solid #fcd34d;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5));"></div>
+            <div id="spin-wheel" class="relative w-full h-full rounded-full border-4 border-amber-400/70 shadow-crimson-glow overflow-hidden"
+              style="transition: transform 4.5s cubic-bezier(0.17, 0.67, 0.12, 1);"></div>
+            <div class="absolute inset-0 m-auto w-12 h-12 rounded-full bg-[#0a0305] border-2 border-amber-300 flex items-center justify-center z-10 text-amber-300 text-sm">
+              <i class="fa-solid fa-coins"></i>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-4 text-center md:text-left">
+            <span class="text-xs uppercase tracking-widest text-rose-400 font-bold">Daily Spin</span>
+            <h3 class="font-display text-2xl sm:text-3xl font-extrabold text-white">Spin the Wheel</h3>
+            <p class="text-xs sm:text-sm text-rose-200/70 leading-relaxed">
+              One free spin every day. Win between 50 and 1000 M Cash, credited straight to your wallet.
+            </p>
+            <button id="spin-btn" type="button" onclick="spinWheel()"
+              class="self-center md:self-start px-6 py-3 rounded-xl bg-gradient-to-r from-rose-600 via-red-600 to-rose-700 hover:from-rose-500 hover:to-red-600 text-white font-bold text-sm tracking-wide shadow-crimson-soft transition active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed">
+              Spin Now
+            </button>
+            <div id="spin-result" class="hidden rounded-xl bg-amber-500/10 border border-amber-400/30 px-4 py-3 text-sm font-semibold text-amber-300"></div>
+          </div>
+        </div>
+
         <div id="reward-days-grid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-4"></div>
 
         <div id="reward-status-banner" class="hidden rounded-xl bg-emerald-950/60 border border-emerald-500/30 px-4 py-3 text-sm text-emerald-200 flex items-center gap-2">
@@ -590,6 +616,7 @@
     window.addEventListener('DOMContentLoaded', () => {
       renderGamesCarousel();
       renderDailyRewards();
+      initSpinWheel();
 
       const urlParams = new URLSearchParams(window.location.search);
       const roomCode = urlParams.get('room');
@@ -827,6 +854,93 @@
       const statusText = document.getElementById('reward-status-text');
       statusText.textContent = `Day ${day} reward claimed! +${amount} M Cash added to your balance.`;
       banner.classList.remove('hidden');
+    }
+
+    // ===== DAILY SPIN WHEEL =====
+    const SPIN_PRIZES = [50, 100, 150, 200, 250, 500, 750, 1000];
+    const SPIN_COLORS = ['#e11d48', '#3d0d19', '#dc2626', '#260910', '#fb7185', '#991b1b', '#be123c', '#140508'];
+    const SPIN_STORAGE_KEY = 'metichbet_last_spin';
+    let wheelRotation = 0;
+    let isSpinning = false;
+
+    function getTodayKey() {
+      return new Date().toDateString();
+    }
+
+    function getLastSpinDay() {
+      try {
+        return localStorage.getItem(SPIN_STORAGE_KEY) || appState.lastSpinDay || null;
+      } catch (e) {
+        return appState.lastSpinDay || null;
+      }
+    }
+
+    function saveLastSpinDay(value) {
+      appState.lastSpinDay = value;
+      try {
+        localStorage.setItem(SPIN_STORAGE_KEY, value);
+      } catch (e) { /* storage kullanılamıyorsa bellek içi değer kullanılır */ }
+    }
+
+    function initSpinWheel() {
+      const wheel = document.getElementById('spin-wheel');
+      const seg = 360 / SPIN_PRIZES.length;
+
+      const stops = SPIN_PRIZES.map((_, i) =>
+        `${SPIN_COLORS[i % SPIN_COLORS.length]} ${i * seg}deg ${(i + 1) * seg}deg`
+      ).join(', ');
+      wheel.style.background = `conic-gradient(${stops})`;
+
+      SPIN_PRIZES.forEach((prize, i) => {
+        const label = document.createElement('div');
+        label.className = 'absolute inset-0 pointer-events-none';
+        label.style.transform = `rotate(${i * seg + seg / 2}deg)`;
+        label.innerHTML = `<span class="absolute left-1/2 top-[11%] -translate-x-1/2 text-xs sm:text-sm font-extrabold text-white drop-shadow">+${prize}</span>`;
+        wheel.appendChild(label);
+      });
+
+      updateSpinButton();
+    }
+
+    function updateSpinButton() {
+      const btn = document.getElementById('spin-btn');
+      const doneToday = getLastSpinDay() === getTodayKey();
+      btn.disabled = doneToday || isSpinning;
+      btn.textContent = doneToday ? 'Come back tomorrow' : (isSpinning ? 'Spinning...' : 'Spin Now');
+    }
+
+    function spinWheel() {
+      if (isSpinning) return;
+      if (getLastSpinDay() === getTodayKey()) return;
+
+      isSpinning = true;
+      saveLastSpinDay(getTodayKey());
+      updateSpinButton();
+
+      // Ödül önceden belirlenir ve hemen eklenir (sayfa yenilense de tekrar spin hakkı oluşmaz)
+      const idx = Math.floor(Math.random() * SPIN_PRIZES.length);
+      const prize = SPIN_PRIZES[idx];
+      const seg = 360 / SPIN_PRIZES.length;
+
+      // Seçilen dilimin ortası üstteki göstergeye gelecek şekilde döndür
+      const segCenter = idx * seg + seg / 2;
+      const targetMod = (360 - segCenter) % 360;
+      const currentMod = wheelRotation % 360;
+      const delta = (targetMod - currentMod + 360) % 360;
+      wheelRotation += 360 * 5 + delta;
+
+      document.getElementById('spin-wheel').style.transform = `rotate(${wheelRotation}deg)`;
+
+      appState.mCash += prize;
+      updateAccountUI();
+
+      setTimeout(() => {
+        const result = document.getElementById('spin-result');
+        result.textContent = `You won +${prize} M Cash! Come back tomorrow for another spin.`;
+        result.classList.remove('hidden');
+        isSpinning = false;
+        updateSpinButton();
+      }, 4600);
     }
 
     function updateAccountUI() {

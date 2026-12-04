@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Gun Rollutte</title>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;min-height:100%}
+  body{
+    background:
+      radial-gradient(circle at 20% 10%, rgba(225,29,72,.14), transparent 45%),
+      radial-gradient(circle at 80% 90%, rgba(153,27,27,.16), transparent 50%),
+      #0a0305;
+    color:#f8fafc;font-family:Inter,system-ui,-apple-system,sans-serif;
+  }
+  .hidden{display:none!important}
+  .screen{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:12px}
+  #screen-game{justify-content:flex-start;padding-top:10px;padding-bottom:20px}
+
+  .panel{width:100%;max-width:460px;background:#140509;border:1px solid rgba(244,63,94,.25);border-radius:18px;padding:24px;box-shadow:0 0 35px -5px rgba(225,29,72,.35)}
+  .panel.wide{max-width:580px}
+  .logo{font-size:34px;font-weight:900;margin:0 0 4px;letter-spacing:-.5px}
+  .logo span{color:#e11d48}
+  .sub{color:rgba(254,205,211,.6);font-size:13px;margin:0 0 18px}
+  .label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:#fda4af;margin:12px 0 6px;font-weight:700}
+  .dim{color:rgba(254,205,211,.4)}
+  input{width:100%;padding:12px 14px;border-radius:12px;background:#0a0204;border:1px solid rgba(244,63,94,.3);color:#fff;font-size:15px;outline:none}
+  input:focus{border-color:#e11d48}
+  .btn{width:100%;padding:12px;border-radius:12px;border:1px solid rgba(244,63,94,.35);background:#1f080e;color:#fff;font-weight:700;font-size:14px;cursor:pointer;margin-top:10px;transition:filter .15s}
+  .btn:hover:not(:disabled){filter:brightness(1.2)}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  .btn.primary{background:linear-gradient(90deg,#e11d48,#991b1b);border-color:transparent}
+  .btn.danger{background:linear-gradient(90deg,#991b1b,#450a0a)}
+  .btn.small{width:auto;padding:8px 14px;margin:0;font-size:12px}
+  .divider{text-align:center;color:rgba(254,205,211,.4);font-size:12px;margin:18px 0 2px}
+  .row{display:flex;gap:10px;align-items:center}
+  .row .btn{margin-top:0}
+
+  /* LOBBY */
+  .lobby-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+  .code{font-size:34px;font-weight:900;letter-spacing:.2em;color:#fcd34d;font-family:ui-monospace,Menlo,monospace}
+  .link-box{margin-top:10px;padding:10px 12px;border-radius:10px;background:#0a0204;border:1px dashed rgba(244,63,94,.35);font-size:12px;color:#fecdd3;word-break:break-all}
+  .player-list{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+  .pslot{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:#1a070c;border:1px solid rgba(244,63,94,.2)}
+  .pslot.filled{border-color:rgba(244,63,94,.45)}
+  .pidx{width:24px;height:24px;border-radius:8px;background:#0a0204;display:flex;align-items:center;justify-content:center;font-size:12px;color:#fda4af;font-weight:700}
+  .pname{flex:1;font-weight:600;font-size:14px}
+  .tag{font-size:10px;padding:3px 7px;border-radius:6px;background:rgba(225,29,72,.2);color:#fda4af;font-weight:700;letter-spacing:.05em}
+  .tag.me{background:rgba(252,211,77,.15);color:#fcd34d}
+  .settings{margin-top:14px;display:flex;flex-direction:column;gap:10px}
+  .setting{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:#fecdd3}
+  .chips{display:flex;gap:6px}
+  .chip{min-width:40px;padding:7px 10px;border-radius:9px;border:1px solid rgba(244,63,94,.3);background:#1a070c;color:#fff;font-weight:700;cursor:pointer}
+  .chip.on{background:#e11d48;border-color:#e11d48}
+  .chip:disabled{opacity:.3;cursor:not-allowed}
+  .lobby-actions{display:flex;gap:10px;margin-top:18px}
+  .lobby-actions .btn{margin-top:0}
+  .hint{font-size:12px;color:rgba(254,205,211,.5);margin:12px 0 0;text-align:center}
+
+  /* GAME TOP */
+  .topbar{width:100%;max-width:820px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:#fecdd3}
+  .topbar b{color:#fcd34d}
+  .status{margin:6px 0 0;font-size:15px;min-height:22px;text-align:center}
+  .you-turn{color:#fcd34d;font-weight:800;text-shadow:0 0 12px rgba(252,211,77,.6)}
+
+  /* 3D TABLE */
+  .scene{position:relative;width:min(94vw,760px);height:min(58vh,440px);perspective:1000px;margin-top:6px}
+  .plane{position:absolute;inset:0;transform:rotateX(38deg);transform-style:preserve-3d}
+  .felt{
+    position:absolute;inset:6% 4%;border-radius:22px;
+    background:
+      repeating-linear-gradient(90deg, transparent 0 58px, rgba(230,220,200,.08) 58px 60px),
+      repeating-linear-gradient(0deg, transparent 0 58px, rgba(230,220,200,.08) 58px 60px),
+      radial-gradient(circle at 50% 50%, #6b6a57 0%, #4a4a3e 60%, #33332a 100%);
+    border:12px solid #2b1d18;
+    box-shadow:0 30px 60px rgba(0,0,0,.7), inset 0 0 90px rgba(0,0,0,.55);
+  }
+  .felt::after{
+    content:"";position:absolute;left:50%;top:50%;width:46%;height:46%;
+    transform:translate(-50%,-50%);border-radius:50%;border:2px solid rgba(230,220,200,.18);
+  }
+  .gun{
+    position:absolute;left:50%;top:50%;width:300px;height:44px;margin-left:-150px;margin-top:-22px;
+    transition:transform .6s cubic-bezier(.2,.8,.2,1);pointer-events:none;
+  }
+  .gun .barrel{position:absolute;right:0;top:12px;width:170px;height:20px;background:linear-gradient(#b3a48f,#5b4d40);border-radius:0 8px 8px 0;box-shadow:0 4px 8px rgba(0,0,0,.5)}
+  .gun .stock{position:absolute;left:0;top:6px;width:150px;height:32px;background:linear-gradient(#8a3426,#3b130d);border-radius:14px 4px 4px 14px;box-shadow:0 4px 8px rgba(0,0,0,.5)}
+  .gun .grip{position:absolute;left:120px;top:30px;width:22px;height:18px;background:#2a0f0a;border-radius:4px}
+
+  .seat{
+    position:absolute;width:128px;transform:translate(-50%,-50%) rotateX(-38deg);
+    text-align:center;background:linear-gradient(#1d070d,#0f0307);
+    border:1px solid rgba(244,63,94,.35);border-radius:14px;padding:8px 6px;cursor:pointer;
+    box-shadow:0 12px 24px rgba(0,0,0,.5);transition:border-color .2s, box-shadow .2s, opacity .2s;
+  }
+  .seat.turn{border-color:#fcd34d;box-shadow:0 0 22px rgba(252,211,77,.45)}
+  .seat.target{border-color:#fb7185;box-shadow:0 0 22px rgba(251,113,133,.5)}
+  .seat.dead{opacity:.4;filter:grayscale(1);cursor:default}
+  .seat-name{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .seat-name small{color:#fcd34d;font-weight:600}
+  .hp{margin-top:4px;font-size:13px;letter-spacing:1px}
+  .hp .lost{opacity:.2}
+  .badges{min-height:16px;margin-top:3px;font-size:11px;display:flex;justify-content:center;gap:4px;color:#fda4af}
+  .badges span{background:rgba(225,29,72,.15);padding:1px 5px;border-radius:5px}
+
+  .shells-info{margin-top:10px;font-size:13px;color:#fecdd3;text-align:center}
+  .shells-info b{color:#fcd34d}
+  .peek{margin-top:10px;max-width:520px;width:100%;padding:10px 14px;border-radius:12px;background:rgba(252,211,77,.1);border:1px solid rgba(252,211,77,.35);color:#fde68a;font-size:14px;text-align:center;font-weight:700}
+
+  .controls{width:100%;max-width:620px;margin-top:14px;display:flex;flex-direction:column;gap:10px;align-items:center}
+  .actions{display:flex;gap:10px;width:100%}
+  .actions .btn{margin-top:0;flex:1}
+  .items{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:36px}
+  .item{padding:8px 12px;border-radius:10px;border:1px solid rgba(252,211,77,.35);background:#1d1406;color:#fde68a;font-weight:700;font-size:13px;cursor:pointer}
+  .item:disabled{opacity:.35;cursor:not-allowed}
+
+  .log{width:100%;max-width:620px;margin-top:14px;max-height:160px;overflow-y:auto;padding:10px 12px;border-radius:12px;background:#0c0305;border:1px solid rgba(244,63,94,.18);font-size:12px;color:#fecdd3;line-height:1.5}
+  .log div{padding:2px 0;border-bottom:1px solid rgba(244,63,94,.08)}
+
+  #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#1f080e;border:1px solid rgba(244,63,94,.45);color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:99;max-width:90vw;text-align:center}
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @media (max-width:560px){
+    .seat{width:108px;padding:6px 4px}
+    .seat-name{font-size:12px}
+    .code{font-size:26px}
+    .gun{transform-origin:center}
+  }
+</style>
+</head>
+<body>
+<div id="toast"></div>
+
+<!-- MENU -->
+<section id="screen-menu" class="screen">
+  <div class="panel">
+    <h1 class="logo">GUN <span>ROLLUTTE</span></h1>
+    <p class="sub">2–4 oyuncu · Oda oluştur veya kodla / linkle katıl</p>
+
+    <label class="label" for="menu-name">Kullanıcı adın</label>
+    <input id="menu-name" maxlength="12" placeholder="Örn: Shooter" autocomplete="off">
+
+    <button class="btn primary" id="btn-create">Oda Oluştur</button>
+
+    <div class="divider">— veya —</div>
+
+    <label class="label" for="join-code">Oda kodu</label>
+    <input id="join-code" maxlength="5" placeholder="ÖRN: K7P2M" autocomplete="off" style="text-transform:uppercase">
+    <button class="btn" id="btn-join">Odaya Katıl</button>
+  </div>
+</section>
+
+<!-- LOBBY -->
+<section id="screen-lobby" class="screen hidden">
+  <div class="panel wide">
+    <div class="lobby-head">
+      <div>
+        <span class="label">Oda Kodu</span>
+        <div id="lobby-code" class="code"></div>
+      </div>
+      <button class="btn small" id="btn-copy">Linki Kopyala</button>
+    </div>
+    <div class="link-box" id="lobby-link"></div>
+
+    <span class="label">Oyuncular <span id="lobby-count"></span></span>
+    <div id="lobby-players" class="player-list"></div>
+
+    <span class="label">Ayarlar</span>
+    <div id="lobby-settings" class="settings"></div>
+
+    <div class="lobby-actions">
+      <button class="btn" id="btn-leave">Odadan Ayrıl</button>
+      <button class="btn primary" id="btn-start">Oyunu Başlat</button>
+    </div>
+    <p class="hint" id="lobby-hint"></p>
+  </div>
+</section>
+
+<!-- GAME -->
+<section id="screen-game" class="screen hidden">
+  <div class="topbar">
+    <span id="g-code"></span>
+    <span id="g-round"></span>
+    <button class="btn small" id="btn-leave-game" style="margin:0">Çık</button>
+  </div>
+  <div class="status" id="g-status"></div>
+
+  <div class="scene">
+    <div class="plane" id="plane">
+      <div class="felt"></div>
+      <div class="gun" id="gun">
+        <div class="stock"></div>
+        <div class="barrel"></div>
+        <div class="grip"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="shells-info" id="g-shells"></div>
+  <div class="peek hidden" id="g-peek"></div>
+  <div class="controls" id="g-controls"></div>
+  <div class="log" id="g-log"></div>
+</section>
+
+<script>
+(function(){
+"use strict";
+
+const $ = id => document.getElementById(id);
+
+/* ---------- SABİTLER ---------- */
+const ITEM_INFO = {
+  glass: { label: 'Büyüteç', desc: 'Mevcut kabuğu sadece sana gösterir' },
+  beer:  { label: 'Bira',    desc: 'Mevcut kabuğu çıkarır' },
+  cig:   { label: 'Sigara',  desc: '+1 can (maks. cana kadar)' },
+  saw:   { label: 'Testere', desc: 'Bir sonraki atışın hasarı 2' },
+  cuffs: { label: 'Kelepçe', desc: 'Seçili rakibin sırasını atlatır' }
+};
+const ITEM_KEYS = Object.keys(ITEM_INFO);
+const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const PEER_PREFIX = 'gunr-';
+
+/* ---------- DURUM ---------- */
+let peer = null;
+let myId = '';
+let myName = '';
+let roomCode = '';
+let isHost = false;
+let leaving = false;
+let createAttempts = 0;
+let connectTimer = null;
+let hostConn = null;               // misafir -> host bağlantısı
+
+let lobbyPlayers = [];             // host: {id, name, conn}
+let settings = { maxPlayers: 4, hp: 3 };
+let lobbyView = null;              // lobi görünümü (host ve misafir)
+
+let G = null;                      // host: tam oyun durumu (kabuklar dahil)
+let view = null;                   // ekranda gösterilen oyun görünümü
+let selectedTarget = null;
+let localPeek = '';
+let peekTurn = null;
+
+/* ---------- YARDIMCILAR ---------- */
+function esc(s){
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function rnd(a, b){ return Math.floor(Math.random() * (b - a + 1)) + a; }
+function shuffle(arr){
+  for(let i = arr.length - 1; i > 0; i--){
+    const j = rnd(0, i);
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+function toast(msg){
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.classList.remove('show'), 2600);
+}
+function showScreen(name){
+  ['menu','lobby','game'].forEach(s => $('screen-' + s).classList.toggle('hidden', s !== name));
+}
+function genCode(){
+  let s = '';
+  for(let i = 0; i < 5; i++) s += CODE_CHARS[rnd(0, CODE_CHARS.length - 1)];
+  return s;
+}
+function cleanName(n){
+  n = String(n || '').trim().slice(0, 12);
+  return n || 'Oyuncu';
+}
+function roomLink(){
+  return location.href.split('?')[0] + '?room=' + roomCode;
+}
+function peerLibOk(){
+  if(typeof Peer === 'undefined'){
+    toast('Bağlantı kütüphanesi yüklenemedi. İnternetini kontrol et.');
+    return false;
+  }
+  return true;
+}
+function resetState(){
+  clearTimeout(connectTimer);
+  try { if(peer) peer.destroy(); } catch(e){}
+  peer = null;
+  hostConn = null;
+  myId = '';
+  isHost = false;
+  lobbyPlayers = [];
+  lobbyView = null;
+  G = null;
+  view = null;
+  selectedTarget = null;
+  localPeek = '';
+  peekTurn = null;
+  roomCode = '';
+}
+function leaveAll(){
+  leaving = true;
+  resetState();
+  showScreen('menu');
+}
+
+/* ---------- ODA OLUŞTURMA (HOST) ---------- */
+function createRoom(){
+  const raw = $('menu-name').value.trim();
+  if(!raw){ toast('Önce kullanıcı adı gir'); return; }
+  if(!peerLibOk()) return;
+  leaving = false;
+  resetState();
+  myName = cleanName(raw);
+  createAttempts = 0;
+  roomCode = genCode();
+  peer = new Peer(PEER_PREFIX + roomCode);
+  bindHostPeer();
+}
+
+function bindHostPeer(){
+  const p = peer;
+  p.on('open', id => {
+    myId = id;
+    isHost = true;
+    lobbyPlayers = [{ id, name: myName, conn: null }];
+    settings = { maxPlayers: 4, hp: 3 };
+    G = null;
+    showScreen('lobby');
+    broadcastLobby();
+  });
+  p.on('connection', conn => {
+    conn.on('data', d => onHostData(conn, d));
+    conn.on('close', () => onHostPlayerClose(conn.peer));
+    conn.on('error', () => {});
+  });
+  p.on('error', err => {
+    if(err.type === 'unavailable-id'){
+      // Oda kodu başkası tarafından alınmış: yeni kod dene
+      try { p.destroy(); } catch(e){}
+      createAttempts++;
+      if(createAttempts < 5){
+        roomCode = genCode();
+        peer = new Peer(PEER_PREFIX + roomCode);
+        bindHostPeer();
+      } else {
+        toast('Oda oluşturulamadı, tekrar dene');
+        leaveAll();
+      }
+      return;
+    }
+    toast('Bağlantı hatası: ' + err.type);
+  });
+}
+
+function onHostData(conn, d){
+  if(!d || typeof d !== 'object') return;
+
+  if(d.t === 'join'){
+    if(conn.__joined) return;
+    if(G){ rejectConn(conn, 'Oyun zaten başladı'); return; }
+    if(lobbyPlayers.length >= settings.maxPlayers){ rejectConn(conn, 'Oda dolu'); return; }
+
+    let name = cleanName(d.name);
+    const taken = new Set(lobbyPlayers.map(p => p.name));
+    const base = name;
+    let k = 2;
+    while(taken.has(name)){ name = base.slice(0, 10) + ' ' + (k++); }
+
+    conn.__joined = true;
+    lobbyPlayers.push({ id: conn.peer, name, conn });
+    broadcastLobby();
+  }
+  else if(d.t === 'act' && G && conn.__joined){
+    handleAction(conn.peer, d.action);
+  }
+}
+
+function rejectConn(conn, msg){
+  try { conn.send({ t: 'err', msg }); } catch(e){}
+  setTimeout(() => { try { conn.close(); } catch(e){} }, 300);
+}
+
+function onHostPlayerClose(id){
+  if(!isHost || leaving) return;
+
+  if(!G){
+    lobbyPlayers = lobbyPlayers.filter(p => p.id !== id);
+    broadcastLobby();
+    return;
+  }
+
+  const p = G.players.find(x => x.id === id);
+  if(!p || !p.alive){ broadcastGame(); return; }
+
+  p.alive = false;
+  logMsg(`${p.name} bağlantıyı kaybetti ve elendi.`);
+  const wasTurn = G.players[G.turn] === p;
+  if(!checkWin()){
+    if(wasTurn) advanceTurn();
+    checkReload();
+  }
+  broadcastGame();
+}
+
+/* ---------- LOBİ ---------- */
+function broadcastLobby(){
+  lobbyView = {
+    code: roomCode,
+    hostId: myId,
+    players: lobbyPlayers.map(p => ({ id: p.id, name: p.name })),
+    settings: { maxPlayers: settings.maxPlayers, hp: settings.hp }
+  };
+  const msg = { t: 'lobby', view: lobbyView };
+  lobbyPlayers.forEach(p => { if(p.conn && p.conn.open) p.conn.send(msg); });
+  renderLobby();
+}
+
+function setSetting(key, val){
+  if(!isHost || G) return;
+  if(key === 'maxPlayers' && val < lobbyPlayers.length){
+    toast('Odada şu an ' + lobbyPlayers.length + ' kişi var');
+    return;
+  }
+  settings[key] = val;
+  broadcastLobby();
+}
+
+function renderLobby(){
+  if(!lobbyView) return;
+  const v = lobbyView;
+  const isH = v.hostId === myId;
+
+  $('lobby-code').textContent = v.code;
+  $('lobby-link').textContent = roomLink();
+  $('lobby-count').textContent = `(${v.players.length}/${v.settings.maxPlayers})`;
+
+  let html = '';
+  for(let i = 0; i < v.settings.maxPlayers; i++){
+    const p = v.players[i];
+    if(p){
+      html += `<div class="pslot filled">
+        <span class="pidx">${i + 1}</span>
+        <span class="pname">${esc(p.name)}</span>
+        ${p.id === v.hostId ? '<span class="tag">HOST</span>' : ''}
+        ${p.id === myId ? '<span class="tag me">SEN</span>' : ''}
+      </div>`;
+    } else {
+      html += `<div class="pslot">
+        <span class="pidx">${i + 1}</span>
+        <span class="pname dim">Bekleniyor...</span>
+      </div>`;
+    }
+  }
+  $('lobby-players').innerHTML = html;
+
+  if(isH){
+    $('lobby-settings').innerHTML = `
+      <div class="setting">
+        <span>Maksimum oyuncu</span>
+        <div class="chips">${[2,3,4].map(n =>
+          `<button class="chip ${v.settings.maxPlayers === n ? 'on' : ''}" data-set="maxPlayers" data-val="${n}" ${n < v.players.length ? 'disabled' : ''}>${n}</button>`
+        ).join('')}</div>
+      </div>
+      <div class="setting">
+        <span>Başlangıç canı</span>
+        <div class="chips">${[2,3,4].map(n =>
+          `<button class="chip ${v.settings.hp === n ? 'on' : ''}" data-set="hp" data-val="${n}">${n}</button>`
+        ).join('')}</div>
+      </div>`;
+  } else {
+    $('lobby-settings').innerHTML = `
+      <div class="setting"><span>Maksimum oyuncu</span><b>${v.settings.maxPlayers}</b></div>
+      <div class="setting"><span>Başlangıç canı</span><b>${v.settings.hp}</b></div>`;
+  }
+
+  $('btn-start').classList.toggle('hidden', !isH);
+  $('btn-start').disabled = v.players.length < 2;
+  $('lobby-hint').textContent = isH
+    ? (v.players.length < 2 ? 'Oyunu başlatmak için en az 2 oyuncu gerekli.' : 'Hazır! Oyunu başlatabilirsin.')
+    : 'Host oyunu başlatmasını bekliyor...';
+}
+
+/* ---------- ODAYA KATILMA (MİSAFİR) ---------- */
+function joinRoom(){
+  const name = $('menu-name').value.trim();
+  if(!name){ toast('Önce kullanıcı adı gir'); return; }
+  const code = $('join-code').value.trim().toUpperCase();
+  if(code.length !== 5){ toast('Oda kodu 5 karakter olmalı'); return; }
+  if(!peerLibOk()) return;
+
+  leaving = false;
+  resetState();
+  myName = cleanName(name);
+  roomCode = code;
+
+  peer = new Peer();
+  peer.on('open', id => {
+    myId = id;
+    isHost = false;
+    hostConn = peer.connect(PEER_PREFIX + roomCode, { reliable: true });
+
+    connectTimer = setTimeout(() => {
+      if(!hostConn || !hostConn.open){
+        toast('Odaya bağlanılamadı');
+        leaveAll();
+      }
+    }, 12000);
+
+    hostConn.on('open', () => {
+      clearTimeout(connectTimer);
+      hostConn.send({ t: 'join', name: myName });
+    });
+    hostConn.on('data', onGuestData);
+    hostConn.on('close', () => {
+      if(!leaving) toast('Oda kapandı veya bağlantı koptu');
+      leaveAll();
+    });
+    hostConn.on('error', () => {});
+  });
+  peer.on('error', err => {
+    if(err.type === 'peer-unavailable') toast('Oda bulunamadı');
+    else toast('Bağlantı hatası: ' + err.type);
+    leaveAll();
+  });
+}
+
+function onGuestData(d){
+  if(!d || typeof d !== 'object') return;
+  if(d.t === 'lobby'){
+    lobbyView = d.view;
+    showScreen('lobby');
+    renderLobby();
+  }
+  else if(d.t === 'game'){
+    view = d.view;
+    showScreen('game');
+    renderGame();
+  }
+  else if(d.t === 'peek'){
+    localPeek = d.text;
+    renderGame();
+  }
+  else if(d.t === 'err'){
+    toast(d.msg);
+    leaveAll();
+  }
+}
+
+/* ---------- OYUN BAŞLATMA (HOST) ---------- */
+function startGame(){
+  if(!isHost || G) return;
+  if(lobbyPlayers.length < 2){ toast('En az 2 oyuncu gerekli'); return; }
+
+  G = {
+    phase: 'playing',
+    players: lobbyPlayers.map(p => ({
+      id: p.id, name: p.name,
+      hp: settings.hp, maxHp: settings.hp,
+      alive: true, items: [], cuffed: false, sawed: false
+    })),
+    shells: [], shellIdx: 0, turn: 0,
+    log: [], winnerId: null, announced: { live: 0, blank: 0 }, reloads: 0
+  };
+  logMsg('Oyun başladı!');
+  reload();
+  G.turn = 0;
+  broadcastGame();
+}
+
+function backToLobby(){
+  if(!isHost) return;
+  G = null;
+  lobbyPlayers = lobbyPlayers.filter(p => p.id === myId || (p.conn && p.conn.open));
+  view = null;
+  localPeek = '';
+  selectedTarget = null;
+  showScreen('lobby');
+  broadcastLobby();
+}
+
+/* ---------- OYUN MANTIĞI (SADECE HOST ÇALIŞTIRIR) ---------- */
+function logMsg(text){
+  G.log.push(text);
+  if(G.log.length > 200) G.log.shift();
+}
+
+function reload(){
+  const total = rnd(2, 8);
+  const live = rnd(1, total - 1);
+  const arr = [];
+  for(let i = 0; i < total; i++) arr.push(i < live ? 1 : 0);
+  G.shells = shuffle(arr);
+  G.shellIdx = 0;
+  G.announced = { live, blank: total - live };
+  G.reloads++;
+
+  G.players.forEach(p => {
+    if(!p.alive) return;
+    for(let k = 0; k < 2 && p.items.length < 4; k++){
+      p.items.push(ITEM_KEYS[rnd(0, ITEM_KEYS.length - 1)]);
+    }
+  });
+
+  logMsg(`Tur ${G.reloads}: ${live} canlı, ${total - live} boş kabuk yüklendi.`);
+}
+
+function checkReload(){
+  if(G.phase === 'playing' && G.shellIdx >= G.shells.length) reload();
+}
+
+function checkWin(){
+  const alive = G.players.filter(p => p.alive);
+  if(alive.length <= 1){
+    G.phase = 'over';
+    G.winnerId = alive[0] ? alive[0].id : null;
+    logMsg(alive[0] ? `${alive[0].name} kazandı!` : 'Kimse kazanamadı.');
+    return true;
+  }
+  return false;
+}
+
+function advanceTurn(){
+  const n = G.players.length;
+  for(let step = 1; step <= 2 * n; step++){
+    const idx = (G.turn + step) % n;
+    const p = G.players[idx];
+    if(!p.alive) continue;
+    if(p.cuffed){
+      p.cuffed = false;
+      logMsg(`${p.name} kelepçeli, sırası atlandı.`);
+      continue;
+    }
+    G.turn = idx;
+    return;
+  }
+}
+
+function notifyPrivate(id, text){
+  if(id === myId){ localPeek = text; return; }
+  const p = lobbyPlayers.find(x => x.id === id);
+  if(p && p.conn && p.conn.open) p.conn.send({ t: 'peek', text });
+}
+
+function doShoot(shooter, targetId){
+  const target = G.players.find(p => p.id === targetId);
+  if(!target || !target.alive) return;
+
+  const shell = G.shells[G.shellIdx++];
+  const dmg = shooter.sawed ? 2 : 1;
+  shooter.sawed = false;
+
+  let turnHolds = false;
+  if(shell){
+    target.hp = Math.max(0, target.hp - dmg);
+    const who = target === shooter ? 'kendine' : target.name;
+    logMsg(`${shooter.name} → ${who}: CANLI! ${dmg} hasar.`);
+    if(target.hp === 0){
+      target.alive = false;
+      logMsg(`${target.name} elendi.`);
+    }
+  } else {
+    const who = target === shooter ? 'kendine' : target.name;
+    logMsg(`${shooter.name} → ${who}: BOŞ.`);
+    if(target === shooter) turnHolds = true;
+  }
+
+  if(checkWin()) return;
+  checkReload();
+  if(!turnHolds || !shooter.alive) advanceTurn();
+}
+
+function doUse(p, index, targetId){
+  const item = p.items[index];
+  if(!item) return;
+
+  switch(item){
+    case 'glass': {
+      const s = G.shells[G.shellIdx];
+      notifyPrivate(p.id, 'Mevcut kabuk: ' + (s ? 'CANLI' : 'BOŞ'));
+      break;
+    }
+    case 'beer': {
+      const s = G.shells[G.shellIdx];
+      G.shellIdx++;
+      logMsg(`${p.name} bira içti ve kabuğu çıkardı: ${s ? 'CANLI' : 'BOŞ'}.`);
+      break;
+    }
+    case 'cig': {
+      if(p.hp < p.maxHp){ p.hp++; logMsg(`${p.name} sigara içti, +1 can.`); }
+      else logMsg(`${p.name} sigara içti ama canı zaten dolu.`);
+      break;
+    }
+    case 'saw': {
+      p.sawed = true;
+      logMsg(`${p.name} testereyi kullandı, bir sonraki atış 2 hasar.`);
+      break;
+    }
+    case 'cuffs': {
+      const t = G.players.find(x => x.id === targetId);
+      if(!t || !t.alive || t === p) return;   // geçersiz hedef: eşya harcanmaz
+      t.cuffed = true;
+      logMsg(`${p.name}, ${t.name} kişisini kelepçeledi.`);
+      break;
+    }
+    default: return;
+  }
+
+  p.items.splice(index, 1);
+  checkReload();
+}
+
+function handleAction(fromId, action){
+  if(!G || G.phase !== 'playing' || !action) return;
+  const cur = G.players[G.turn];
+  if(!cur || !cur.alive || cur.id !== fromId) return;
+
+  if(action.type === 'shoot'){
+    doShoot(cur, action.target);
+  } else if(action.type === 'use'){
+    doUse(cur, Number(action.index), action.target);
+  } else {
+    return;
+  }
+  broadcastGame();
+}
+
+function send(action){
+  if(isHost) handleAction(myId, action);
+  else if(hostConn && hostConn.open) hostConn.send({ t: 'act', action });
+}
+
+/* ---------- OYUN GÖRÜNÜMÜ (HOST HER OYUNCUYA KENDİ GÖRÜNÜMÜNÜ GÖNDERİR) ---------- */
+function buildView(forId){
+  const winner = G.players.find(p => p.id === G.winnerId);
+  return {
+    you: forId,
+    phase: G.phase,
+    winnerName: winner ? winner.name : null,
+    turnId: G.players[G.turn] ? G.players[G.turn].id : null,
+    players: G.players.map(p => ({
+      id: p.id, name: p.name,
+      hp: p.hp, maxHp: p.maxHp,
+      alive: p.alive, cuffed: p.cuffed, sawed: p.sawed,
+      itemCount: p.items.length,
+      items: p.id === forId ? p.items.slice() : null   // eşyalar sadece sahibine görünür
+    })),
+    remaining: G.shells.length - G.shellIdx,
+    announced: { live: G.announced.live, blank: G.announced.blank },
+    round: G.reloads,
+    log: G.log.slice(-40)
+  };
+}
+
+function broadcastGame(){
+  if(!G) return;
+  lobbyPlayers.forEach(p => {
+    if(p.conn && p.conn.open) p.conn.send({ t: 'game', view: buildView(p.id) });
+  });
+  view = buildView(myId);
+  showScreen('game');
+  renderGame();
+}
+
+/* ---------- OYUN EKRANI RENDER ---------- */
+function renderGame(){
+  if(!view) return;
+  const v = view;
+  const me = v.players.find(p => p.id === myId);
+  const isOver = v.phase === 'over';
+  const myTurn = !isOver && v.turnId === myId && me && me.alive;
+
+  // Sıra değişince eski büyüteç bilgisini temizle
+  if(peekTurn !== v.turnId){ localPeek = ''; peekTurn = v.turnId; }
+
+  $('g-code').innerHTML = `Oda <b>${esc(roomCode)}</b>`;
+  $('g-round').innerHTML = `Tur <b>${v.round}</b>`;
+
+  const turnP = v.players.find(p => p.id === v.turnId);
+  if(isOver){
+    $('g-status').innerHTML = `🏆 Kazanan: <b>${esc(v.winnerName || 'Yok')}</b>`;
+  } else if(myTurn){
+    $('g-status').innerHTML = `<span class="you-turn">Sıra sende!</span>`;
+  } else {
+    $('g-status').innerHTML = `Sıra: <b>${esc(turnP ? turnP.name : '-')}</b>`;
+  }
+
+  $('g-shells').innerHTML = isOver ? '' :
+    `Masada <b>${v.remaining}</b> kabuk kaldı · Yüklenen: <b>${v.announced.live}</b> canlı, <b>${v.announced.blank}</b> boş`;
+
+  if(localPeek){
+    $('g-peek').textContent = localPeek;
+    $('g-peek').classList.remove('hidden');
+  } else {
+    $('g-peek').classList.add('hidden');
+  }
+
+  // Hedef geçerli değilse varsayılanı seç
+  const validTarget = selectedTarget && v.players.some(p => p.id === selectedTarget && p.alive);
+  if(!validTarget){
+    const firstOther = v.players.find(p => p.alive && p.id !== myId);
+    selectedTarget = firstOther ? firstOther.id : myId;
+  }
+
+  // Koltuklar: sen her zaman altta görünürsün
+  const plane = $('plane');
+  plane.querySelectorAll('.seat').forEach(s => s.remove());
+  const n = v.players.length;
+  const myIdx = Math.max(0, v.players.findIndex(p => p.id === myId));
+  const angles = {};
+
+  v.players.forEach((p, i) => {
+    const rel = (i - myIdx + n) % n;
+    const deg = 90 + rel * 360 / n;
+    const th = deg * Math.PI / 180;
+    angles[p.id] = deg;
+    const x = 50 + 36 * Math.cos(th);
+    const y = 50 + 34 * Math.sin(th);
+
+    const el = document.createElement('div');
+    el.className = 'seat'
+      + (p.alive ? '' : ' dead')
+      + (p.id === v.turnId ? ' turn' : '')
+      + (p.id === selectedTarget ? ' target' : '');
+    el.style.left = x + '%';
+    el.style.top = y + '%';
+
+    const lost = Math.max(0, p.maxHp - p.hp);
+    const hpHtml = p.hp > 0
+      ? '⚡'.repeat(p.hp) + (lost ? `<span class="lost">${'⚡'.repeat(lost)}</span>` : '')
+      : '☠';
+
+    el.innerHTML = `
+      <div class="seat-name">${esc(p.name)}${p.id === myId ? ' <small>(sen)</small>' : ''}</div>
+      <div class="hp">${hpHtml}</div>
+      <div class="badges">
+        ${p.cuffed ? '<span>🔗 Kelepçeli</span>' : ''}
+        ${p.sawed ? '<span>🪚</span>' : ''}
+        ${!p.alive ? '<span>ELENDİ</span>' : ''}
+      </div>`;
+
+    if(p.alive && !isOver){
+      el.addEventListener('click', () => { selectedTarget = p.id; renderGame(); });
+    }
+    plane.appendChild(el);
+  });
+
+  // Silah seçili hedefe doğru döner
+  const aim = angles[selectedTarget] !== undefined ? angles[selectedTarget] : 90;
+  $('gun').style.transform = `rotate(${aim}deg)`;
+
+  // Kontroller
+  const ctrl = $('g-controls');
+  if(isOver){
+    ctrl.innerHTML = isHost
+      ? `<button class="btn primary" id="btn-lobby-again" style="max-width:300px">Lobiye Dön</button>`
+      : `<span class="dim">Host yeni oyunu bekliyor...</span>`;
+  } else if(myTurn){
+    const tgt = (selectedTarget && selectedTarget !== myId) ? v.players.find(p => p.id === selectedTarget) : null;
+    const itemsHtml = (me.items || []).map((k, i) => {
+      const info = ITEM_INFO[k];
+      const disabled = (k === 'cuffs' && !tgt) ? 'disabled' : '';
+      return `<button class="item" ${disabled} title="${esc(info.desc)}"
+        data-act="use" data-index="${i}" data-target="${tgt ? tgt.id : ''}">${info.label}</button>`;
+    }).join('') || '<span class="dim">Eşya yok</span>';
+
+    ctrl.innerHTML = `
+      <div class="actions">
+        <button class="btn danger" data-act="shoot" data-target="${esc(myId)}">Kendine Ateş</button>
+        <button class="btn danger" data-act="shoot" data-target="${tgt ? esc(tgt.id) : ''}" ${tgt ? '' : 'disabled'}>
+          ${tgt ? 'Ateş Et → ' + esc(tgt.name) : 'Hedef seç'}
+        </button>
+      </div>
+      <div class="items">${itemsHtml}</div>
+      <span class="dim" style="font-size:12px">Hedef seçmek için bir koltuğa tıkla. Kelepçe için de hedef gerekir.</span>`;
+  } else {
+    const myItems = me && me.items ? me.items.map(k => ITEM_INFO[k].label) : [];
+    ctrl.innerHTML = me && me.alive
+      ? `<span class="dim">Eşyaların: ${myItems.length ? esc(myItems.join(', ')) : 'yok'}</span>`
+      : `<span class="dim">Elendin. İzlemeye devam ediyorsun.</span>`;
+  }
+
+  // Günlük
+  $('g-log').innerHTML = v.log.slice().reverse().map(l => `<div>${esc(l)}</div>`).join('');
+}
+
+/* ---------- OLAY DİNLEYİCİLER ---------- */
+function copyLink(){
+  const link = roomLink();
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(link)
+      .then(() => toast('Link kopyalandı'))
+      .catch(() => toast(link));
+  } else {
+    toast(link);
+  }
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  const r = new URLSearchParams(location.search).get('room');
+  if(r){
+    $('join-code').value = r.toUpperCase().slice(0, 5);
+    toast('Oda kodu dolduruldu. Adını yazıp katıl.');
+  }
+
+  $('btn-create').onclick = createRoom;
+  $('btn-join').onclick = joinRoom;
+  $('btn-copy').onclick = copyLink;
+  $('btn-leave').onclick = leaveAll;
+  $('btn-leave-game').onclick = leaveAll;
+  $('btn-start').onclick = startGame;
+
+  $('lobby-settings').onclick = e => {
+    const b = e.target.closest('button[data-set]');
+    if(b && !b.disabled) setSetting(b.dataset.set, Number(b.dataset.val));
+  };
+
+  $('g-controls').onclick = e => {
+    const b = e.target.closest('button[data-act]');
+    if(!b || b.disabled) return;
+    if(b.dataset.act === 'shoot'){
+      if(b.dataset.target) send({ type: 'shoot', target: b.dataset.target });
+    } else if(b.dataset.act === 'use'){
+      send({ type: 'use', index: Number(b.dataset.index), target: b.dataset.target || null });
+    }
+  };
+
+  $('g-controls').addEventListener('click', e => {
+    if(e.target.closest('#btn-lobby-again')) backToLobby();
+  });
+
+  $('menu-name').addEventListener('keydown', e => { if(e.key === 'Enter') createRoom(); });
+  $('join-code').addEventListener('keydown', e => { if(e.key === 'Enter') joinRoom(); });
+
+  showScreen('menu');
+});
+
+})();
+</script>
+</body>
+</html>

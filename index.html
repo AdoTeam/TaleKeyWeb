@@ -593,7 +593,7 @@
       currentPage: 'menu',
       games: [
         { id: 'png1', label: 'png1' },
-        { id: 'png2', label: 'png2' },
+        { id: 'gun', label: 'Gun Rollutte' },
         { id: 'png3', label: 'png3' },
         { id: 'png4', label: 'png4' },
         { id: 'png5', label: 'png5' },
@@ -797,6 +797,9 @@
       if (game.id === 'png1') {
         const url = roomParam ? `game1.html?room=${roomParam}` : 'game1.html';
         container.innerHTML = `<iframe src="${url}" class="w-full h-[560px] border-0"></iframe>`;
+      } else if (game.id === 'gun') {
+        const url = roomParam ? `game2.html?room=${encodeURIComponent(roomParam)}` : 'game2.html';
+        container.innerHTML = `<iframe src="${url}" class="w-full h-[640px] border-0" allow="clipboard-write"></iframe>`;
       } else {
         container.innerHTML = `
           <div class="h-[400px] flex flex-col items-center justify-center text-center p-6">
